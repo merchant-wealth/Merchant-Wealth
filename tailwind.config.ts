@@ -22,19 +22,9 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				sans: [
-					'Satoshi',
-					'Inter',
-					'sans-serif'
-				],
-				poppins: [
-					'Poppins',
-					'sans-serif'
-				],
-				inter: [
-					'Inter',
-					'sans-serif'
-				]
+				sans: ['Satoshi', 'sans-serif'],
+				poppins: ['Satoshi', 'sans-serif'], // Force Satoshi
+				inter: ['Satoshi', 'sans-serif']    // Force Satoshi
 			},
 			colors: {
 				border: 'hsl(var(--border))',
