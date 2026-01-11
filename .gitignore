@@ -22,3 +22,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Next.js
+/.next/
+/out/
+/build
+dist/
+.env*.local
+.env
+
+# Clutter
+build_log*.txt
+test-hash.html

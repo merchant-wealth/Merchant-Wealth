@@ -1,9 +1,0 @@
-{
-  "[project]/node_modules/react-quill/lib/index.js [app-client] (ecmascript, next/dynamic entry)": {
-    "id": "[project]/node_modules/react-quill/lib/index.js [app-client] (ecmascript, next/dynamic entry)",
-    "files": [
-      "static/chunks/node_modules_98724dd6._.js",
-      "static/chunks/node_modules_react-quill_lib_index_3f37a2ca.js"
-    ]
-  }
-}
