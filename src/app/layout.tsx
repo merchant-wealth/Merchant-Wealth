@@ -1,5 +1,6 @@
 import { Providers } from "@/components/providers";
 import { TopLoader } from "@/components/ui/top-loader";
+import { Suspense } from "react";
 import "@/index.css";
 
 export const metadata = {
@@ -19,7 +20,9 @@ export default function RootLayout({
         <html lang="en">
             <body>
                 <Providers>
-                    <TopLoader />
+                    <Suspense fallback={null}>
+                        <TopLoader />
+                    </Suspense>
                     {children}
                 </Providers>
             </body>
