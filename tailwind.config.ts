@@ -22,11 +22,7 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				sans: [
-					'Satoshi',
-					'Inter',
-					'sans-serif'
-				],
+				sans: ["Satoshi", "sans-serif"],
 				poppins: [
 					'Poppins',
 					'sans-serif'
