@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test BCrypt Hash</title>
+    <script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.2.2/dist/bcrypt.min.js"></script>
+</head>
+<body>
+    <h1>BCrypt Hash Generator</h1>
+    <button onclick="generateHash()">Generate Hash for "HasanMerchant"</button>
+    <div id="result"></div>
+    
+    <script>
+        async function generateHash() {
+            const password = 'HasanMerchant';
+            const salt = await bcrypt.genSalt(10);
+            const hash = await bcrypt.hash(password, salt);
+            
+            // Test the hash
+            const isValid = await bcrypt.compare(password, hash);
+            
+            document.getElementById('result').innerHTML = `
+                <p><strong>Password:</strong> ${password}</p>
+                <p><strong>Hash:</strong> ${hash}</p>
+                <p><strong>Validation:</strong> ${isValid ? 'SUCCESS ✓' : 'FAILED ✗'}</p>
+            `;
+            
+            console.log('Hash:', hash);
+            console.log('Valid:', isValid);
+        }
+    </script>
+</body>
+</html>

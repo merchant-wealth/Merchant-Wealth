@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///C:/A%20-%20WORK%20FILES/Merchant-Wealth%20%28Site%29/src/app/dashboard/layout.tsx"],"sourcesContent":["\"use client\";\r\n\r\nimport { ThemeProvider as NextThemesProvider } from \"next-themes\";\r\nimport { SidebarProvider } from \"@/components/ui/sidebar\";\r\n\r\nexport default function DashboardLayout({\r\n    children,\r\n}: {\r\n    children: React.ReactNode;\r\n}) {\r\n    return (\r\n        <NextThemesProvider attribute=\"class\" defaultTheme=\"system\" enableSystem>\r\n            {children}\r\n        </NextThemesProvider>\r\n    );\r\n}\r\n"],"names":[],"mappings":";;;;;AAEA;AAFA;;;AAKe,SAAS,gBAAgB,EACpC,QAAQ,EAGX;IACG,qBACI,6LAAC,oKAAkB;QAAC,WAAU;QAAQ,cAAa;QAAS,YAAY;kBACnE;;;;;;AAGb;KAVwB"}}]
+}
