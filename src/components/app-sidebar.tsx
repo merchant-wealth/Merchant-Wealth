@@ -2,22 +2,14 @@
 
 import * as React from "react"
 import {
-    BookOpen,
-    Bot,
-    Command,
     Frame,
     LifeBuoy,
-    Map,
-    PieChart,
     Send,
-    Settings2,
-    SquareTerminal,
     LayoutDashboard,
     Target,
     RefreshCw,
     FileText,
     TrendingUp,
-    Download
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
@@ -38,6 +30,15 @@ import { useAuth } from "@/contexts/AuthContext"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const { user } = useAuth();
+    const [mounted, setMounted] = React.useState(false);
+
+    React.useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    if (!mounted) {
+        return <Sidebar collapsible="icon" variant="inset" {...props}><div /></Sidebar>; // Return empty sidebar to maintain layout
+    }
 
     // Dynamic User Data
     const userData = {
@@ -69,6 +70,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     {
                         title: "Portfolio",
                         url: "#",
+                    },
+                    {
+                        title: "Fund Screener",
+                        url: "/dashboard/funds",
                     },
                     {
                         title: "Goals",

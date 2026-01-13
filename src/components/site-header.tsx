@@ -30,7 +30,7 @@ export function SiteHeader() {
         },
         {
             label: 'Contact',
-            href: '/#contact',
+            href: '/contact',
         }
     ];
 
@@ -91,7 +91,7 @@ export function SiteHeader() {
                         </div>
                         <div className="flex flex-col">
                             <span className="font-poppins font-bold text-lg leading-none text-primary">Merchant Wealth</span>
-                            <span className="text-[10px] text-muted-foreground hidden sm:block">AMFI Regd.</span>
+                            <span className="text-[10px] text-muted-foreground hidden sm:block">AMFI Regd. Mutual Fund Distributor</span>
                         </div>
                     </div>
                 </div>

@@ -1,9 +1,10 @@
 "use client"
 
 import {
-    BadgeCheck,
+    CircleUser,
     ChevronsUpDown,
     LogOut,
+    ShieldCheck,
 } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 
@@ -88,9 +89,13 @@ export function NavUser({
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                            <DropdownMenuItem className="gap-2">
-                                <BadgeCheck className="h-4 w-4 text-muted-foreground" />
+                            <DropdownMenuItem className="gap-2" onClick={() => router.push('/dashboard/account')}>
+                                <CircleUser className="h-4 w-4 text-muted-foreground" />
                                 Account
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="gap-2" onClick={() => router.push('/dashboard/account/security')}>
+                                <ShieldCheck className="h-4 w-4 text-muted-foreground" />
+                                Security
                             </DropdownMenuItem>
                             <div className="flex items-center justify-between px-2 py-1.5 text-sm">
                                 <div className="flex items-center gap-2">

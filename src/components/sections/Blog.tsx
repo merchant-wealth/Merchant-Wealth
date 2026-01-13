@@ -1,5 +1,7 @@
+"use client";
+
 import { useState, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, User, ArrowRight, BookOpen, TrendingUp } from "lucide-react";
@@ -43,7 +45,7 @@ const Blog = ({ onNewsletterClick }: BlogProps) => {
         `)
         .eq('is_published', true)
         .order('published_at', { ascending: false })
-        .limit(6);
+        .limit(4);
 
       if (error) throw error;
       setBlogPosts(data || []);
@@ -55,190 +57,108 @@ const Blog = ({ onNewsletterClick }: BlogProps) => {
   };
 
   return (
-    <section id="blog" className="py-20 bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="blog" className="py-24 relative overflow-hidden bg-background">
+      {/* Decorative Background Elements */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div className="absolute top-1/4 -right-20 w-80 h-80 bg-primary/5 rounded-full blur-3xl opacity-50" />
+        <div className="absolute bottom-1/4 -left-20 w-80 h-80 bg-secondary/5 rounded-full blur-3xl opacity-50" />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary font-medium text-sm mb-6">
+          <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-medium text-sm mb-6 shadow-sm">
             <BookOpen className="w-4 h-4 mr-2" />
             Knowledge Hub
           </div>
-          
-          <h2 className="text-3xl md:text-5xl font-poppins font-bold text-primary mb-6">
+
+          <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-6">
             Investment Insights & Education
           </h2>
-          
-          <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-            Stay informed with our latest market analysis, investment strategies, and educational content 
+
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            Stay informed with our latest market analysis, investment strategies, and educational content
             designed to help you make better financial decisions.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* Categories Sidebar */}
-          <div className="lg:col-span-1">
-            <Card className="bg-card/80 backdrop-blur-sm border-border/50 sticky top-24">
-              <CardHeader>
-                <CardTitle className="text-lg font-poppins font-bold text-primary">
-                  Latest Insights
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Stay updated with our latest market analysis and investment guidance.
-                </p>
-                <Button 
-                  variant="outline" 
-                  className="w-full" 
-                  onClick={() => window.location.href = '/blog'}
+        {/* Content Content - Simplified Layout */}
+        <div className="grid grid-cols-1 gap-8">
+          {isLoading ? (
+            <div className="flex flex-col items-center justify-center py-24">
+              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary mb-4"></div>
+              <p className="text-muted-foreground">Loading insights...</p>
+            </div>
+          ) : blogPosts.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
+              {/* Map only first 4 posts for balance */}
+              {blogPosts.map((post) => (
+                <Card
+                  key={post.id}
+                  className="group overflow-hidden bg-card/50 backdrop-blur-xl border-border/50 rounded-3xl hover:bg-card/80 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 cursor-pointer flex flex-col h-full"
+                  onClick={() => window.location.href = `/blog/${post.slug}`}
                 >
-                  View All Articles
-                  <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
+                  <div className="aspect-[16/9] w-full overflow-hidden relative">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10" />
+                    <img
+                      src={post.thumbnail_url || "https://images.unsplash.com/photo-1554224155-6726b3ff858f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"}
+                      alt={post.title}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute bottom-4 left-4 z-20">
+                      <Badge className="bg-background/90 text-foreground hover:bg-background/100 backdrop-blur-md border-none shadow-sm mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-y-2 group-hover:translate-y-0">
+                        {format(new Date(post.published_at), 'MMM d, yyyy')}
+                      </Badge>
+                    </div>
+                  </div>
 
-          {/* Blog Content */}
-          <div className="lg:col-span-3">
-            {isLoading ? (
-              <div className="flex items-center justify-center py-16">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-              </div>
-            ) : blogPosts.length > 0 ? (
-              <>
-                {/* Featured Post */}
-                {blogPosts[0] && (
-                  <Card 
-                    className="mb-8 overflow-hidden bg-card/80 backdrop-blur-sm border-border/50 card-hover cursor-pointer"
-                    onClick={() => window.location.href = `/blog/${blogPosts[0].slug}`}
-                  >
-                    <div className="grid grid-cols-1 md:grid-cols-2">
-                      <div className="aspect-video md:aspect-square overflow-hidden">
-                        <img 
-                          src={blogPosts[0].thumbnail_url || "https://images.unsplash.com/photo-1554224155-6726b3ff858f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"} 
-                          alt={blogPosts[0].title}
-                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-                      <div className="p-6 flex flex-col justify-between">
-                        <div>
-                          <Badge className="bg-primary/20 text-primary border-primary/30 mb-4">
-                            Featured
-                          </Badge>
-                          
-                          <h3 className="text-xl md:text-2xl font-poppins font-bold text-primary mb-3 leading-tight">
-                            {blogPosts[0].title}
-                          </h3>
-                          
-                          <p className="text-muted-foreground mb-4 line-clamp-3">
-                            {blogPosts[0].short_description || "Read our latest insights on investment strategies and market analysis."}
-                          </p>
-                        </div>
-                        
-                        <div>
-                          <div className="flex items-center space-x-4 text-sm text-muted-foreground mb-4">
-                            <div className="flex items-center space-x-1">
-                              <User className="w-4 h-4" />
-                              <span>{blogPosts[0].author_username || "Merchant Wealth"}</span>
-                            </div>
-                            <div className="flex items-center space-x-1">
-                              <Calendar className="w-4 h-4" />
-                              <span>{format(new Date(blogPosts[0].published_at), 'MMM d, yyyy')}</span>
-                            </div>
-                          </div>
-                          
-                          <Button 
-                            className="bg-secondary hover:bg-secondary-light text-secondary-foreground"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              window.location.href = `/blog/${blogPosts[0].slug}`;
-                            }}
-                          >
-                            Read Full Article
-                            <ArrowRight className="ml-2 w-4 h-4" />
-                          </Button>
-                        </div>
+                  <CardContent className="p-6 flex flex-col flex-grow">
+                    <div className="flex items-center space-x-2 text-xs font-medium text-primary mb-3">
+                      <User className="w-3 h-3" />
+                      <span>{post.author_username || "Merchant Wealth"}</span>
+                    </div>
+
+                    <CardTitle className="text-xl font-bold mb-3 leading-snug group-hover:text-primary transition-colors">
+                      {post.title}
+                    </CardTitle>
+
+                    <p className="text-muted-foreground text-sm line-clamp-3 mb-6 flex-grow">
+                      {post.short_description || "Discover valuable insights about financial planning and investment strategies."}
+                    </p>
+
+                    <div className="pt-4 border-t border-border/40 flex items-center justify-between mt-auto">
+                      <span className="text-sm font-medium text-primary group-hover:underline decoration-primary/50 underline-offset-4">Read Article</span>
+                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-all duration-300">
+                        <ArrowRight className="w-4 h-4" />
                       </div>
                     </div>
-                  </Card>
-                )}
-
-                {/* Regular Posts Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {blogPosts.slice(1, 5).map((post) => (
-                    <Card 
-                      key={post.id} 
-                      className="overflow-hidden bg-card/80 backdrop-blur-sm border-border/50 card-hover cursor-pointer"
-                      onClick={() => window.location.href = `/blog/${post.slug}`}
-                    >
-                      <div className="aspect-video overflow-hidden">
-                        <img 
-                          src={post.thumbnail_url || "https://images.unsplash.com/photo-1554224155-6726b3ff858f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"} 
-                          alt={post.title}
-                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-                      <CardContent className="p-6">
-                        <h3 className="text-lg font-poppins font-bold text-primary mb-2 leading-tight line-clamp-2">
-                          {post.title}
-                        </h3>
-                        
-                        <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
-                          {post.short_description || "Discover valuable insights about financial planning and investment strategies."}
-                        </p>
-                        
-                        <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
-                          <div className="flex items-center space-x-2">
-                            <User className="w-3 h-3" />
-                            <span>{post.author_username || "Merchant Wealth"}</span>
-                          </div>
-                          <span>{format(new Date(post.published_at), 'MMM d')}</span>
-                        </div>
-                        
-                        <Button 
-                          variant="ghost" 
-                          className="w-full justify-between hover:text-secondary"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            window.location.href = `/blog/${post.slug}`;
-                          }}
-                        >
-                          Read More
-                          <ArrowRight className="w-4 h-4" />
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <div className="text-center py-16">
-                <BookOpen className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-2xl font-semibold text-foreground mb-4">
-                  No Articles Yet
-                </h3>
-                <p className="text-muted-foreground mb-6">
-                  Check back soon for our latest insights and market analysis.
-                </p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-20 bg-muted/20 rounded-3xl border border-dashed border-muted-foreground/20">
+              <div className="w-16 h-16 bg-muted/50 rounded-full flex items-center justify-center mx-auto mb-4">
+                <BookOpen className="w-8 h-8 text-muted-foreground" />
               </div>
-            )}
+              <h3 className="text-xl font-semibold mb-2">No Articles Yet</h3>
+              <p className="text-muted-foreground">Check back soon for our latest insights.</p>
+            </div>
+          )}
 
-            {/* View More Button */}
-            {blogPosts.length > 0 && (
-              <div className="text-center mt-12">
-                <Button 
-                  variant="outline" 
-                  size="lg" 
-                  className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
-                  onClick={() => window.location.href = '/blog'}
-                >
-                  View All Articles
-                  <TrendingUp className="ml-2 w-5 h-5" />
-                </Button>
-              </div>
-            )}
-          </div>
+          {/* View All Button */}
+          {blogPosts.length > 0 && (
+            <div className="text-center mt-12">
+              <Button
+                size="lg"
+                className="rounded-full px-8 bg-background border-2 border-primary/20 text-foreground hover:bg-primary/5 hover:border-primary/50 text-base font-medium shadow-sm transition-all hover:shadow-md"
+                onClick={() => window.location.href = '/blog'}
+              >
+                View All Articles
+                <TrendingUp className="ml-2 w-4 h-4" />
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </section>

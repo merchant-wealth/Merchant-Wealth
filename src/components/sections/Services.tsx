@@ -1,6 +1,8 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, Target, BarChart3, PieChart, ArrowRight, Star } from "lucide-react";
+import { Search, Target, ArrowRight, Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 const Services = () => {
@@ -12,105 +14,116 @@ const Services = () => {
       title: "Mutual Fund Reviews",
       description: "We help you understand different mutual funds in simple terms. No jargon, just clear comparisons to help you choose the right funds.",
       features: ["Easy comparisons", "Clear explanations", "No complicated terms", "Honest reviews"],
-      color: "secondary",
+      colorClasses: {
+        icon: "text-emerald-500",
+        bg: "bg-emerald-500/10",
+        dot: "bg-emerald-500"
+      }
     },
     {
       icon: Target,
       title: "Goal-Based Planning",
       description: "We help you plan your money for specific goals like buying a house, your child's education, or retirement. Simple planning, no promises.",
       features: ["Retirement planning", "Education savings", "House buying goals", "Emergency funds"],
-      color: "primary",
+      colorClasses: {
+        icon: "text-blue-500",
+        bg: "bg-blue-500/10",
+        dot: "bg-blue-500"
+      }
     },
   ];
 
   return (
-    <section id="services" className="py-20 bg-muted/30">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="services" className="py-24 relative overflow-hidden bg-background">
+      {/* Decorative Background Elements */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl opacity-50" />
+        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-secondary/5 rounded-full blur-3xl opacity-50" />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center px-4 py-2 rounded-full bg-secondary/10 border border-secondary/20 text-secondary font-medium text-sm mb-6">
-            <Star className="w-4 h-4 mr-2" />
+          <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-medium text-sm mb-6 shadow-sm">
+            <Star className="w-4 h-4 mr-2 fill-primary/20" />
             Our Services
           </div>
 
-          <h2 className="text-3xl md:text-5xl font-poppins font-bold text-primary mb-6">
+          <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-6">
             Comprehensive Financial Solutions
           </h2>
 
-          <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             From mutual fund selection to goal-based planning, we provide end-to-end investment solutions
             designed to grow and protect your wealth.
           </p>
         </div>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
           {services.map((service, index) => (
-            <Card
+            <div
               key={service.title}
-              className="group relative overflow-hidden bg-card/80 backdrop-blur-sm border-border/50 card-hover cursor-pointer transition-all duration-500 hover:shadow-card"
-              style={{ animationDelay: `${index * 0.1}s` }}
+              className="group relative"
             >
-              {/* Gradient Background on Hover */}
-              <div className="absolute inset-0 bg-gradient-to-br from-transparent to-muted/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-3xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <Card className="relative h-full border-border/50 bg-card/50 backdrop-blur-xl hover:bg-card/80 transition-all duration-300 overflow-hidden rounded-3xl group-hover:shadow-2xl">
+                <CardHeader className="pb-4">
+                  <div className={`w-14 h-14 rounded-2xl ${service.colorClasses.bg} flex items-center justify-center mb-6 transition-transform duration-300`}>
+                    <service.icon className={`w-7 h-7 ${service.colorClasses.icon}`} />
+                  </div>
 
-              <CardHeader className="relative z-10">
-                <div className={`w-12 h-12 rounded-xl bg-${service.color}/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
-                  <service.icon className={`w-6 h-6 text-${service.color}`} />
-                </div>
+                  <CardTitle className="text-2xl font-bold mb-2">
+                    {service.title}
+                  </CardTitle>
 
-                <CardTitle className="text-xl font-poppins font-bold text-primary group-hover:text-secondary transition-colors duration-300">
-                  {service.title}
-                </CardTitle>
+                  <CardDescription className="text-base leading-relaxed">
+                    {service.description}
+                  </CardDescription>
+                </CardHeader>
 
-                <CardDescription className="text-muted-foreground">
-                  {service.description}
-                </CardDescription>
-              </CardHeader>
+                <CardContent>
+                  <ul className="space-y-3 mb-8">
+                    {service.features.map((feature) => (
+                      <li key={feature} className="flex items-center text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">
+                        <div className={`w-1.5 h-1.5 rounded-full ${service.colorClasses.dot} mr-3`} />
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
 
-              <CardContent className="relative z-10">
-                {/* Features List */}
-                <ul className="space-y-2 mb-6">
-                  {service.features.map((feature) => (
-                    <li key={feature} className="flex items-center text-sm text-muted-foreground">
-                      <div className="w-1.5 h-1.5 rounded-full bg-secondary mr-3"></div>
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-
-                {/* CTA Button */}
-                <div
-                  data-variation="ghost" // changed here
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 w-full group-hover:bg-secondary/10 group-hover:text-secondary transition-all duration-300"
-                  onClick={() => {
-                    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                >
-                  Learn More
-                  <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
-                </div>
-
-              </CardContent>
-            </Card>
+                  <Button
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 transition-all duration-300"
+                    onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                  >
+                    Learn More
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
           ))}
         </div>
 
-        {/* Bottom CTA */}
-        <div className="text-center mt-16">
-          <div className="bg-gradient-hero rounded-3xl p-8 md:p-12 text-center">
-            <h3 className="text-2xl md:text-3xl font-poppins font-bold text-primary-foreground mb-4">
-              Ready to Start Your Investment Journey?
-            </h3>
-            <p className="text-primary-foreground/80 mb-8 max-w-2xl mx-auto">
-              Take our comprehensive risk assessment to get personalized mutual fund recommendations
-              tailored to your financial goals and risk tolerance.
-            </p>
+        {/* CTA Banner */}
+        <div className="mt-20 relative rounded-3xl overflow-hidden shadow-2xl">
+          <div className="absolute inset-0 bg-gradient-to-r from-primary to-primary/80" />
+          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=2565&auto=format&fit=crop')] opacity-10 bg-cover bg-center mix-blend-overlay" />
+
+          <div className="relative z-10 p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
+            <div className="max-w-xl">
+              <h3 className="text-2xl md:text-3xl font-bold text-white mb-3">
+                Ready to Start Your Investment Journey?
+              </h3>
+              <p className="text-primary-foreground/90 text-lg">
+                Take our comprehensive risk assessment to get personalized recommendations.
+              </p>
+            </div>
             <Button
               size="lg"
               variant="secondary"
-              className="bg-background text-primary hover:bg-background/90 px-8 py-4 text-lg shadow-lg"
-              onClick={() => router.push('/risk-assessment')}
+              className="shadow-xl hover:shadow-2xl transition-all min-w-[200px] rounded-full"
+              onClick={() => router.push('/auth?view=signup')}
             >
               Start Risk Assessment
               <ArrowRight className="ml-2 w-5 h-5" />

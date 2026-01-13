@@ -207,19 +207,19 @@ export function ScreenerWidget() {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.5 }}
             viewport={{ once: true }}
-            className="w-full max-w-6xl mx-auto mt-8 relative z-20"
+            className="w-full max-w-6xl mx-auto mt-8 relative z-20 font-satoshi"
         >
-            <Card className="bg-white/95 backdrop-blur-xl border-slate-200 shadow-2xl">
-                <CardContent className="space-y-4 p-4 md:p-6">
+            <Card className="rounded-[2.5rem] border border-white/40 bg-white/60 backdrop-blur-2xl shadow-xl overflow-hidden">
+                <CardContent className="space-y-5 p-5 md:p-6">
                     {/* Primary Filters */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div className="space-y-1.5">
-                            <Label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Category</Label>
+                            <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Category</Label>
                             <Select value={filters.category} onValueChange={(value) => setFilters({ ...filters, category: value })}>
-                                <SelectTrigger className="h-9 border-slate-200 bg-white text-sm">
+                                <SelectTrigger className="h-10 rounded-full border-slate-200 bg-white/50 hover:bg-white/80 transition-all text-xs font-medium focus:ring-secondary/20">
                                     <SelectValue placeholder="All Categories" />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent className="rounded-xl border-slate-100/50 backdrop-blur-xl bg-white/90">
                                     <SelectItem value="all-categories">All Categories</SelectItem>
                                     {uniqueCategories.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                                 </SelectContent>
@@ -227,12 +227,12 @@ export function ScreenerWidget() {
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Sub-Category</Label>
+                            <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Sub-Category</Label>
                             <Select value={filters.subCategory} onValueChange={(value) => setFilters({ ...filters, subCategory: value })}>
-                                <SelectTrigger className="h-9 border-slate-200 bg-white text-sm">
+                                <SelectTrigger className="h-10 rounded-full border-slate-200 bg-white/50 hover:bg-white/80 transition-all text-xs font-medium focus:ring-secondary/20">
                                     <SelectValue placeholder="All Sub-Categories" />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent className="rounded-xl border-slate-100/50 backdrop-blur-xl bg-white/90">
                                     <SelectItem value="all-subcategories">All Sub-Categories</SelectItem>
                                     {uniqueSubCategories.map(sc => <SelectItem key={sc || 'na'} value={sc || 'na'}>{sc || 'N/A'}</SelectItem>)}
                                 </SelectContent>
@@ -240,12 +240,12 @@ export function ScreenerWidget() {
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Fund House</Label>
+                            <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Fund House</Label>
                             <Select value={filters.fundHouse} onValueChange={(value) => setFilters({ ...filters, fundHouse: value })}>
-                                <SelectTrigger className="h-9 border-slate-200 bg-white text-sm">
+                                <SelectTrigger className="h-10 rounded-full border-slate-200 bg-white/50 hover:bg-white/80 transition-all text-xs font-medium focus:ring-secondary/20">
                                     <SelectValue placeholder="All Fund Houses" />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent className="rounded-xl border-slate-100/50 backdrop-blur-xl bg-white/90">
                                     <SelectItem value="all-fund-houses">All Fund Houses</SelectItem>
                                     {uniqueFundHouses.map(a => <SelectItem key={a} value={a}>{a.replace('_MF', '').replace('MUTUALFUND', ' MF')}</SelectItem>)}
                                 </SelectContent>
@@ -253,12 +253,12 @@ export function ScreenerWidget() {
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Risk Level</Label>
+                            <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Risk Level</Label>
                             <Select value={filters.riskLevel} onValueChange={(value) => setFilters({ ...filters, riskLevel: value })}>
-                                <SelectTrigger className="h-9 border-slate-200 bg-white text-sm">
+                                <SelectTrigger className="h-10 rounded-full border-slate-200 bg-white/50 hover:bg-white/80 transition-all text-xs font-medium focus:ring-secondary/20">
                                     <SelectValue placeholder="All Risk Levels" />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent className="rounded-xl border-slate-100/50 backdrop-blur-xl bg-white/90">
                                     <SelectItem value="all-risk-levels">All Risk Levels</SelectItem>
                                     {uniqueRiskLevels.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                                 </SelectContent>
@@ -267,54 +267,62 @@ export function ScreenerWidget() {
                     </div>
 
                     {/* Sliders */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-                        <div className="space-y-3">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
+                        <div className="space-y-2 px-1">
                             <div className="flex justify-between items-center">
-                                <Label className="text-xs font-medium text-slate-700">1Y Returns</Label>
-                                <span className="text-[10px] text-primary font-mono bg-primary/10 px-2 py-0.5 rounded">{filters.returnsRange[0]}% - {filters.returnsRange[1]}%</span>
+                                <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">1Y Returns</Label>
+                                <Badge variant="secondary" className="rounded-full px-2 py-0.5 font-satoshi font-medium text-[10px] bg-secondary/10 text-secondary border-0">
+                                    {filters.returnsRange[0]}% - {filters.returnsRange[1]}%
+                                </Badge>
                             </div>
                             <Slider
                                 value={filters.returnsRange}
                                 onValueChange={(value) => setFilters({ ...filters, returnsRange: value })}
                                 max={50} min={-20} step={1}
-                                className="[&_.range-thumb]:border-primary"
+                                className="py-1.5 [&_.range-thumb]:h-4 [&_.range-thumb]:w-4 [&_.range-thumb]:border-2 [&_.range-thumb]:border-white [&_.range-thumb]:shadow-md"
                             />
                         </div>
 
-                        <div className="space-y-3">
+                        <div className="space-y-2 px-1">
                             <div className="flex justify-between items-center">
-                                <Label className="text-xs font-medium text-slate-700">Expense Ratio</Label>
-                                <span className="text-[10px] text-primary font-mono bg-primary/10 px-2 py-0.5 rounded">{filters.expenseRange[0]}% - {filters.expenseRange[1]}%</span>
+                                <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Expense Ratio</Label>
+                                <Badge variant="secondary" className="rounded-full px-2 py-0.5 font-satoshi font-medium text-[10px] bg-secondary/10 text-secondary border-0">
+                                    {filters.expenseRange[0]}% - {filters.expenseRange[1]}%
+                                </Badge>
                             </div>
                             <Slider
                                 value={filters.expenseRange}
                                 onValueChange={(value) => setFilters({ ...filters, expenseRange: value })}
                                 max={3} min={0} step={0.1}
+                                className="py-1.5 [&_.range-thumb]:h-4 [&_.range-thumb]:w-4 [&_.range-thumb]:border-2 [&_.range-thumb]:border-white [&_.range-thumb]:shadow-md"
                             />
                         </div>
 
-                        <div className="space-y-3">
+                        <div className="space-y-2 px-1">
                             <div className="flex justify-between items-center">
-                                <Label className="text-xs font-medium text-slate-700">AUM (Cr)</Label>
-                                <span className="text-[10px] text-primary font-mono bg-primary/10 px-2 py-0.5 rounded">₹{filters.aumRange[0]} - ₹{filters.aumRange[1]}</span>
+                                <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">AUM (Cr)</Label>
+                                <Badge variant="secondary" className="rounded-full px-2 py-0.5 font-satoshi font-medium text-[10px] bg-secondary/10 text-secondary border-0">
+                                    ₹{filters.aumRange[0]} - ₹{filters.aumRange[1]}
+                                </Badge>
                             </div>
                             <Slider
                                 value={filters.aumRange}
                                 onValueChange={(value) => setFilters({ ...filters, aumRange: value })}
                                 max={1000000} min={0} step={1000}
+                                className="py-1.5 [&_.range-thumb]:h-4 [&_.range-thumb]:w-4 [&_.range-thumb]:border-2 [&_.range-thumb]:border-white [&_.range-thumb]:shadow-md"
                             />
                         </div>
                     </div>
 
                     {/* Action Button & Results Dialog */}
-                    <div className="flex justify-between items-center pt-2 border-t border-slate-100 mt-2">
-                        <div className="flex items-center gap-2">
-                            <Button variant="ghost" size="sm" onClick={resetFilters} className="text-slate-500 hover:text-red-500 px-2 h-8 text-xs">
+                    <div className="flex justify-between items-center pt-4 border-t border-slate-200/50 mt-4">
+                        <div className="flex items-center gap-3">
+                            <Button variant="ghost" size="sm" onClick={resetFilters} className="text-slate-500 hover:text-destructive hover:bg-destructive/5 rounded-full px-4 h-9 text-xs font-semibold tracking-wide">
                                 Reset Filters
                             </Button>
                             {lastUpdated && (
-                                <span className="text-[10px] text-slate-400">
-                                    Data as of {new Date(lastUpdated).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })}
+                                <span className="text-[10px] text-slate-400 font-medium tracking-wide hidden sm:inline-block">
+                                    UPDATED: {new Date(lastUpdated).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }).toUpperCase()}
                                 </span>
                             )}
                         </div>
@@ -322,10 +330,10 @@ export function ScreenerWidget() {
                         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                             <DialogTrigger asChild>
                                 <Button
-                                    size="sm"
+                                    size="lg"
                                     onClick={(e) => { e.preventDefault(); handleFind(); }}
                                     disabled={isLoading}
-                                    className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 px-6 h-9 w-32"
+                                    className="bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/25 rounded-full h-12 px-10 text-sm font-bold tracking-widest transition-all uppercase active:scale-95"
                                 >
                                     {isLoading ? (
                                         <div className="flex items-center gap-2">
@@ -335,7 +343,7 @@ export function ScreenerWidget() {
                                     ) : (
                                         <>
                                             <Search className="w-4 h-4 mr-2" />
-                                            FIND
+                                            Find
                                         </>
                                     )}
                                 </Button>

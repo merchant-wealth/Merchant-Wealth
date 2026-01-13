@@ -46,18 +46,21 @@ export const AdminAuthProvider = ({ children }: AdminAuthProviderProps) => {
         return;
       }
 
-      const { data, error } = await supabase.functions.invoke('admin-auth', {
-        body: {
-          action: 'verify',
-          token
-        }
+      // Use RPC instead of Edge Function
+      const { data, error } = await supabase.rpc('admin_verify_session', {
+        p_token: token
       });
 
-      if (error || !data.success) {
+      console.log('Auth check response:', { data, error });
+
+      if (error || !data?.success) {
         localStorage.removeItem('admin_token');
         setUser(null);
       } else {
-        setUser(data.user);
+        // RPC returns user object inside data.user (as generic JSON)
+        // We cast it to match our AdminUser type
+        const userData = data.user as unknown as AdminUser;
+        setUser(userData);
       }
     } catch (error) {
       console.error('Error checking auth status:', error);
@@ -70,24 +73,27 @@ export const AdminAuthProvider = ({ children }: AdminAuthProviderProps) => {
 
   const login = async (username: string, password: string) => {
     try {
-      const { data, error } = await supabase.functions.invoke('admin-auth', {
-        body: {
-          action: 'login',
-          username,
-          password
-        }
+      console.log('Attempting login via RPC...');
+
+      const { data, error } = await supabase.rpc('admin_login', {
+        p_username: username,
+        p_password: password
       });
 
-      if (error || !data.success) {
-        return { success: false, error: data?.message || 'Login failed' };
+      console.log('Login RPC response:', { data, error });
+
+      if (error || !data?.success) {
+        const errorMessage = (data as any)?.error || error?.message || 'Login failed';
+        return { success: false, error: errorMessage };
       }
 
-      localStorage.setItem('admin_token', data.token);
-      setUser(data.user);
+      const responseData = data as any;
+      localStorage.setItem('admin_token', responseData.token);
+      setUser(responseData.user);
       return { success: true };
-    } catch (error) {
-      console.error('Login error:', error);
-      return { success: false, error: 'Network error occurred' };
+    } catch (error: any) {
+      console.error('Login exception:', error);
+      return { success: false, error: error.message || 'Network error occurred' };
     }
   };
 
@@ -95,11 +101,8 @@ export const AdminAuthProvider = ({ children }: AdminAuthProviderProps) => {
     try {
       const token = localStorage.getItem('admin_token');
       if (token) {
-        await supabase.functions.invoke('admin-auth', {
-          body: {
-            action: 'logout',
-            token
-          }
+        await supabase.rpc('admin_logout', {
+          p_token: token
         });
       }
     } catch (error) {

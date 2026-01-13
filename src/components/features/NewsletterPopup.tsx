@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -28,7 +30,7 @@ const NewsletterPopup = ({ isOpen, onClose }: NewsletterPopupProps) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.name || !formData.email || !formData.phone) {
       toast({
         title: "Missing Information",
@@ -39,17 +41,17 @@ const NewsletterPopup = ({ isOpen, onClose }: NewsletterPopupProps) => {
     }
 
     setIsSubmitting(true);
-    
+
     try {
       // Here you would typically send the data to your backend
       // For now, we'll just simulate a successful submission
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
+
       toast({
         title: "Successfully Subscribed! ✓",
         description: "Every Sunday we would be sharing the newsletter with market insights and investment tips.",
       });
-      
+
       setFormData({ name: "", email: "", phone: "", preference: "email" });
       onClose();
     } catch (error) {
@@ -75,7 +77,7 @@ const NewsletterPopup = ({ isOpen, onClose }: NewsletterPopupProps) => {
             Get weekly market insights and investment tips delivered directly to you.
           </DialogDescription>
         </DialogHeader>
-        
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="name">Full Name *</Label>
@@ -88,7 +90,7 @@ const NewsletterPopup = ({ isOpen, onClose }: NewsletterPopupProps) => {
               required
             />
           </div>
-          
+
           <div className="space-y-2">
             <Label htmlFor="email">Email Address *</Label>
             <Input
@@ -100,7 +102,7 @@ const NewsletterPopup = ({ isOpen, onClose }: NewsletterPopupProps) => {
               required
             />
           </div>
-          
+
           <div className="space-y-2">
             <Label htmlFor="phone">Phone Number *</Label>
             <Input
@@ -112,7 +114,7 @@ const NewsletterPopup = ({ isOpen, onClose }: NewsletterPopupProps) => {
               required
             />
           </div>
-          
+
           <div className="space-y-3">
             <Label>Preferred Communication Method</Label>
             <RadioGroup
@@ -134,7 +136,7 @@ const NewsletterPopup = ({ isOpen, onClose }: NewsletterPopupProps) => {
               </div>
             </RadioGroup>
           </div>
-          
+
           <div className="flex gap-3 pt-4">
             <Button
               type="button"

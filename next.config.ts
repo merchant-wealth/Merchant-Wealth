@@ -2,11 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
     /* config options here */
+    trailingSlash: true,
     compiler: {
         removeConsole: process.env.NODE_ENV === "production",
-    },
-    eslint: {
-        ignoreDuringBuilds: true,
     },
     typescript: {
         ignoreBuildErrors: true,

@@ -2,12 +2,12 @@
 import { SiteHeader } from '@/components/site-header';
 import Hero from '@/components/sections/Hero';
 import Services from '@/components/sections/Services';
-import Research from '@/components/sections/Research';
+
 import Blog from '@/components/sections/Blog';
-import Contact from '@/components/sections/Contact';
+import FAQ from '@/components/sections/FAQ';
+import CTA from '@/components/sections/CTA';
+
 import Footer from '@/components/layout/Footer';
-import { useState } from 'react';
-import { Fund, FUNDS } from '@/lib/mock-data';
 
 export default function Index() {
   const handleNewsletterClick = () => {
@@ -21,9 +21,10 @@ export default function Index() {
       <main>
         <Hero />
         <Services />
-        <Research />
+
         <Blog onNewsletterClick={handleNewsletterClick} />
-        <Contact onNewsletterClick={handleNewsletterClick} />
+        <FAQ />
+        <CTA />
       </main>
       <Footer />
     </div>
