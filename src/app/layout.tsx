@@ -11,6 +11,8 @@ export const metadata = {
     },
 };
 
+import { fontSans } from "./fonts";
+
 export default function RootLayout({
     children,
 }: {
@@ -18,7 +20,7 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en" suppressHydrationWarning>
-            <body>
+            <body className={`font-sans ${fontSans.variable} antialiased`}>
                 <Providers>
                     <Suspense fallback={null}>
                         <TopLoader />

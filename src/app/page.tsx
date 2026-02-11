@@ -1,7 +1,47 @@
-'use client';
+import { SiteHeader } from '@/components/site-header';
+import Hero from '@/components/sections/Hero';
+import Services from '@/components/sections/Services';
+import Blog from '@/components/sections/Blog';
+import FAQ from '@/components/sections/FAQ';
+import CTA from '@/components/sections/CTA';
+import Footer from '@/components/layout/Footer';
+import { supabase } from "@/integrations/supabase/client";
 
-import Index from "@/views/Index";
+export const revalidate = 3600; // Revalidate every hour
 
-export default function HomePage() {
-    return <Index />;
+async function getLatestBlogs() {
+    const { data } = await supabase
+        .from('blogs')
+        .select(`
+      id,
+      title,
+      slug,
+      thumbnail_url,
+      short_description,
+      published_at,
+      author_username
+    `)
+        .eq('is_published', true)
+        .order('published_at', { ascending: false })
+        .limit(4);
+
+    return data || [];
+}
+
+export default async function HomePage() {
+    const blogPosts = await getLatestBlogs();
+
+    return (
+        <div className="relative min-h-screen">
+            <SiteHeader />
+            <main>
+                <Hero />
+                <Services />
+                <Blog posts={blogPosts} />
+                <FAQ />
+                <CTA />
+            </main>
+            <Footer />
+        </div>
+    );
 }

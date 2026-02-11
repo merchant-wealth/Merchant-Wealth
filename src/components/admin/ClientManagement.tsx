@@ -15,8 +15,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 interface Client {
   id: string;
   full_name: string;
-  user_id: string;
   phone?: string;
+  // user_id removed as it doesn't exist on profiles table
 }
 
 interface Goal {
@@ -109,7 +109,8 @@ const ClientManagement = () => {
       // Add client names to goals
       const goalsWithNames = await Promise.all(
         (goalsData || []).map(async (goal) => {
-          const client = clients.find(c => c.user_id === goal.user_id);
+          // Fix: use c.id instead of c.user_id
+          const client = (clientsData || []).find((c: Client) => c.id === goal.user_id);
           return {
             ...goal,
             client_name: client?.full_name || 'Unknown Client'
@@ -129,7 +130,8 @@ const ClientManagement = () => {
       // Add client names to recommendations
       const recommendationsWithNames = await Promise.all(
         (recommendationsData || []).map(async (rec) => {
-          const client = clients.find(c => c.user_id === rec.user_id);
+          // Fix: use c.id instead of c.user_id
+          const client = (clientsData || []).find((c: Client) => c.id === rec.user_id);
           return {
             ...rec,
             client_name: client?.full_name || 'Unknown Client'
@@ -149,7 +151,8 @@ const ClientManagement = () => {
       // Add client names to reviews
       const reviewsWithNames = await Promise.all(
         (reviewsData || []).map(async (review) => {
-          const client = clients.find(c => c.user_id === review.user_id);
+          // Fix: use c.id instead of c.user_id
+          const client = (clientsData || []).find((c: Client) => c.id === review.user_id);
           return {
             ...review,
             client_name: client?.full_name || 'Unknown Client'
@@ -393,7 +396,8 @@ const ClientManagement = () => {
                       <h3 className="font-semibold">{client.full_name || 'No Name'}</h3>
                       <p className="text-sm text-muted-foreground">{client.phone || 'No phone'}</p>
                     </div>
-                    <Badge variant="outline">Client ID: {client.user_id.slice(0, 8)}...</Badge>
+                    {/* Fix: use client.id, and add safe bounds */}
+                    <Badge variant="outline">Client ID: {client.id ? client.id.slice(0, 8) : 'N/A'}...</Badge>
                   </div>
                 ))}
               </div>
@@ -417,7 +421,8 @@ const ClientManagement = () => {
                     </SelectTrigger>
                     <SelectContent>
                       {clients.map((client) => (
-                        <SelectItem key={client.user_id} value={client.user_id}>
+                        /* Fix: client.id */
+                        <SelectItem key={client.id} value={client.id}>
                           {client.full_name || 'No Name'}
                         </SelectItem>
                       ))}
@@ -520,7 +525,8 @@ const ClientManagement = () => {
                     </SelectTrigger>
                     <SelectContent>
                       {clients.map((client) => (
-                        <SelectItem key={client.user_id} value={client.user_id}>
+                        /* Fix: client.id */
+                        <SelectItem key={client.id} value={client.id}>
                           {client.full_name || 'No Name'}
                         </SelectItem>
                       ))}
@@ -618,7 +624,8 @@ const ClientManagement = () => {
                     </SelectTrigger>
                     <SelectContent>
                       {clients.map((client) => (
-                        <SelectItem key={client.user_id} value={client.user_id}>
+                        /* Fix: client.id */
+                        <SelectItem key={client.id} value={client.id}>
                           {client.full_name || 'No Name'}
                         </SelectItem>
                       ))}

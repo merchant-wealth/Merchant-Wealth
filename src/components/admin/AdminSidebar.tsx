@@ -27,17 +27,38 @@ import { Badge } from "@/components/ui/badge";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { supabase } from "@/integrations/supabase/client";
 
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+
 interface AdminSidebarProps {
-    activeTab: string;
-    setActiveTab: (tab: string) => void;
+    activeTab?: string;
+    setActiveTab?: (tab: string) => void;
 }
 
 const AdminSidebar = ({ activeTab, setActiveTab }: AdminSidebarProps) => {
     const { user, logout } = useAdminAuth();
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
     const [unreadCount, setUnreadCount] = useState(0);
+
+    // Determine active tab: prefer prop, fallback to URL param, fallback to pathname logic
+    const effectiveActiveTab = activeTab || searchParams.get('tab') || (pathname.includes('/blogs') ? 'blogs' : 'overview');
 
     const handleLogout = async () => {
         await logout();
+        router.push('/auth');
+    };
+
+    const handleNavigation = (id: string) => {
+        if (setActiveTab) {
+            setActiveTab(id);
+            // If we are deep in a sub-page (like /admin/blogs/new), we might want to go back to dashboard
+            if (pathname !== '/admin') {
+                router.push(`/admin?tab=${id}`);
+            }
+        } else {
+            router.push(`/admin?tab=${id}`);
+        }
     };
 
     useEffect(() => {
@@ -104,8 +125,8 @@ const AdminSidebar = ({ activeTab, setActiveTab }: AdminSidebarProps) => {
                             {navigationItems.map((item) => (
                                 <SidebarMenuItem key={item.id}>
                                     <SidebarMenuButton
-                                        isActive={activeTab === item.id}
-                                        onClick={() => setActiveTab(item.id)}
+                                        isActive={effectiveActiveTab === item.id}
+                                        onClick={() => handleNavigation(item.id)}
                                         tooltip={item.label}
                                         className="justify-between"
                                     >
@@ -131,8 +152,8 @@ const AdminSidebar = ({ activeTab, setActiveTab }: AdminSidebarProps) => {
                         <SidebarMenu>
                             <SidebarMenuItem>
                                 <SidebarMenuButton
-                                    isActive={activeTab === 'settings'}
-                                    onClick={() => setActiveTab('settings')}
+                                    isActive={effectiveActiveTab === 'settings'}
+                                    onClick={() => handleNavigation('settings')}
                                     tooltip="Settings"
                                 >
                                     <div className="flex items-center gap-2">

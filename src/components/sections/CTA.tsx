@@ -1,12 +1,8 @@
-"use client";
-
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function CTA() {
-    const router = useRouter();
-
     return (
         <section className="py-20 md:py-28 bg-background">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -38,9 +34,11 @@ export default function CTA() {
                                 Icon={ArrowRight}
                                 iconPlacement="right"
                                 className="rounded-full h-16 px-10 text-lg font-semibold bg-white text-primary hover:bg-white/90 transition-all duration-300 shadow-xl shadow-black/5 border-0 hover:text-primary"
-                                onClick={() => router.push('/risk-assessment')}
+                                asChild
                             >
-                                Start Your Journey
+                                <Link href="/risk-assessment">
+                                    Start Your Journey
+                                </Link>
                             </Button>
                         </div>
                     </div>

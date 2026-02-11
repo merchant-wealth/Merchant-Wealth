@@ -113,6 +113,14 @@ export default {
 						height: '0'
 					}
 				},
+				'gradient': {
+					'0%, 100%': {
+						'background-position': '0% 50%'
+					},
+					'50%': {
+						'background-position': '100% 50%'
+					}
+				},
 				float: {
 					'0%, 100%': {
 						transform: 'translateY(0px)'
@@ -207,6 +215,10 @@ export default {
 				blob: 'blob 7s infinite',
 				shine: "shine 3s ease-out infinite",
 				aurora: "aurora 60s linear infinite",
+				gradient: 'gradient 8s ease infinite',
+			},
+			backgroundSize: {
+				'300%': '300%',
 			}
 		}
 	},

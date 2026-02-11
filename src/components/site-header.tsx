@@ -116,13 +116,11 @@ export function SiteHeader() {
                 {/* Right: Sign In Button / Dashboard & Mobile Toggle */}
                 <div className="flex items-center justify-end flex-1 gap-2">
                     <Button
-                        variant="expandIcon"
-                        Icon={() => <ArrowRight className="w-4 h-4" />}
-                        iconPlacement="right"
                         onClick={() => router.push(user ? '/dashboard' : '/auth')}
-                        className="hidden md:flex min-w-[100px]"
+                        className="hidden md:flex min-w-[100px] gap-2 group"
                     >
                         {user ? "Dashboard" : "Sign In"}
+                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                     </Button>
                     <Button size="icon" variant="outline" onClick={() => setOpen(!open)} className="md:hidden">
                         <MenuToggleIcon open={open} className="size-4" duration={300} />
@@ -166,6 +164,6 @@ export function SiteHeader() {
                     </div>
                 </div>
             </div>
-        </header>
+        </header >
     );
 }

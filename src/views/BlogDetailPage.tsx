@@ -4,9 +4,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
-import { ArrowLeft, Calendar, User, Clock } from 'lucide-react';
-import Navigation from '@/components/layout/Navigation';
+import { ArrowLeft, Calendar, User, Clock, ChevronRight } from 'lucide-react';
+import { SiteHeader } from '@/components/site-header';
 import Footer from '@/components/layout/Footer';
+import StickyShareButtons from '@/components/blog/StickyShareButtons';
+import { Badge } from '@/components/ui/badge';
 
 interface Blog {
   id: string;
@@ -18,6 +20,7 @@ interface Blog {
   author_username: string | null;
   meta_title?: string | null;
   meta_description?: string | null;
+  slug: string;
 }
 
 const BlogDetailPage = () => {
@@ -53,10 +56,10 @@ const BlogDetailPage = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <Navigation />
-        <div className="container mx-auto px-4 py-16">
-          <div className="flex items-center justify-center py-16">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <SiteHeader />
+        <div className="container mx-auto px-4 py-24">
+          <div className="flex items-center justify-center py-20">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
           </div>
         </div>
         <Footer />
@@ -66,17 +69,17 @@ const BlogDetailPage = () => {
 
   if (!blog) {
     return (
-      <div className="min-h-screen bg-background">
-        <Navigation />
-        <div className="container mx-auto px-4 py-16">
-          <div className="text-center py-16">
-            <h2 className="text-3xl font-bold text-foreground mb-4">Blog post not found</h2>
-            <p className="text-muted-foreground mb-8">
+      <div className="min-h-screen bg-background flex flex-col">
+        <SiteHeader />
+        <div className="flex-1 container mx-auto px-4 py-24 flex items-center justify-center">
+          <div className="text-center max-w-lg">
+            <h2 className="text-3xl font-bold text-foreground mb-4">Article Not Found</h2>
+            <p className="text-muted-foreground mb-8 text-lg">
               The article you're looking for doesn't exist or has been removed.
             </p>
-            <Button onClick={() => router.push('/blog')}>
+            <Button onClick={() => router.push('/blog')} size="lg">
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Blog
+              Return to Blog
             </Button>
           </div>
         </div>
@@ -86,81 +89,105 @@ const BlogDetailPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
+    <div className="min-h-screen bg-background font-sans selection:bg-teal-500/30">
+      <SiteHeader />
 
-      <article className="container mx-auto px-4 py-16">
-        {/* Back Button */}
-        <Button
-          variant="ghost"
-          onClick={() => router.push('/blog')}
-          className="mb-8"
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Blog
-        </Button>
+      {/* Sticky Share Buttons */}
+      <StickyShareButtons
+        url={typeof window !== 'undefined' ? window.location.href : ''}
+        title={blog.title}
+      />
 
-        {/* Article Header */}
-        <div className="max-w-4xl mx-auto mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-            {blog.title}
-          </h1>
+      <article className="pt-24 pb-16">
+        {/* Hero Section Container */}
+        <div className="container mx-auto px-4">
 
-          {blog.short_description && (
-            <p className="text-xl text-muted-foreground mb-6">
-              {blog.short_description}
-            </p>
+          {/* Breadcrumb / Back Navigation */}
+          <div className="max-w-4xl mx-auto mb-8 flex items-center gap-2 text-sm text-muted-foreground">
+            <span className="hover:text-primary cursor-pointer" onClick={() => router.push('/blog')}>Blog</span>
+            <ChevronRight className="h-4 w-4" />
+            <span className="truncate max-w-[200px]">{blog.title}</span>
+          </div>
+
+          {/* Article Header */}
+          <div className="max-w-4xl mx-auto mb-10 text-center md:text-left">
+            <Badge variant="secondary" className="mb-4 bg-teal-500/10 text-teal-600 hover:bg-teal-500/20 border-teal-200">
+              Latest Insight
+            </Badge>
+
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 tracking-tight mb-6 leading-tight">
+              {blog.title}
+            </h1>
+
+            {blog.short_description && (
+              <p className="text-xl md:text-2xl text-slate-600 mb-8 leading-relaxed font-light">
+                {blog.short_description}
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-6 text-sm text-slate-500 border-t border-b border-slate-100 py-4">
+              <div className="flex items-center space-x-2">
+                <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center">
+                  <User className="h-4 w-4 text-slate-600" />
+                </div>
+                <span className="font-medium text-slate-700">{blog.author_username || 'Merchant Wealth Team'}</span>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <Calendar className="h-4 w-4" />
+                <span>{blog.published_at ? format(new Date(blog.published_at), 'MMMM d, yyyy') : 'Unpublished'}</span>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <Clock className="h-4 w-4" />
+                <span>{Math.ceil(blog.content.split(' ').length / 200)} min read</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Featured Image - Wide and Cinematic */}
+          {blog.thumbnail_url && (
+            <div className="max-w-5xl mx-auto mb-16 relative group">
+              <div className="absolute inset-0 bg-teal-500/20 blur-2xl rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 -z-10"></div>
+              <img
+                src={blog.thumbnail_url}
+                alt={blog.title}
+                className="w-full h-auto max-h-[600px] object-cover rounded-2xl shadow-2xl border border-slate-200/50"
+              />
+            </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground">
-            <div className="flex items-center space-x-2">
-              <User className="h-4 w-4" />
-              <span>{blog.author_username}</span>
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <Calendar className="h-4 w-4" />
-              <span>{blog.published_at ? format(new Date(blog.published_at), 'MMMM d, yyyy') : 'Unpublished'}</span>
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <Clock className="h-4 w-4" />
-              <span>{Math.ceil(blog.content.split(' ').length / 200)} min read</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Featured Image */}
-        {blog.thumbnail_url && (
-          <div className="max-w-4xl mx-auto mb-12">
-            <img
-              src={blog.thumbnail_url}
-              alt={blog.title}
-              className="w-full h-auto rounded-lg shadow-lg"
-            />
-          </div>
-        )}
-
-        {/* Article Content */}
-        <Card className="max-w-4xl mx-auto">
-          <CardContent className="p-8 md:p-12">
+          {/* Article Content */}
+          <div className="max-w-3xl mx-auto">
             <div
-              className="blog-content"
+              className="prose prose-lg prose-slate max-w-none 
+                    prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-slate-900 
+                    prose-p:text-slate-600 prose-p:leading-8 
+                    prose-a:text-teal-600 prose-a:no-underline hover:prose-a:underline
+                    prose-img:rounded-xl prose-img:shadow-lg
+                    prose-blockquote:border-l-teal-500 prose-blockquote:bg-slate-50 prose-blockquote:py-2 prose-blockquote:px-6 prose-blockquote:rounded-r-lg prose-blockquote:not-italic"
               dangerouslySetInnerHTML={{ __html: blog.content }}
             />
-          </CardContent>
-        </Card>
+          </div>
 
-        {/* Back Button Bottom */}
-        <div className="max-w-4xl mx-auto mt-12">
-          <Button
-            variant="outline"
-            onClick={() => router.push('/blog')}
-            className="w-full sm:w-auto"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to All Articles
-          </Button>
+          {/* Post-Article Section */}
+          <div className="max-w-3xl mx-auto mt-16 pt-12 border-t border-slate-200">
+            <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+              <Button
+                variant="outline"
+                onClick={() => router.push('/blog')}
+                className="group"
+              >
+                <ArrowLeft className="mr-2 h-4 w-4 group-hover:-translate-x-1 transition-transform" />
+                Back to Articles
+              </Button>
+
+              <div className="text-slate-500 text-sm italic">
+                Share this article to help others grow.
+              </div>
+            </div>
+          </div>
+
         </div>
       </article>
 

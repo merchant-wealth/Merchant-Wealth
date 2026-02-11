@@ -1,13 +1,9 @@
-"use client";
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Search, Target, ArrowRight, Star } from "lucide-react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 const Services = () => {
-  const router = useRouter();
-
   const services = [
     {
       icon: Search,
@@ -94,10 +90,12 @@ const Services = () => {
 
                   <Button
                     className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 transition-all duration-300"
-                    onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                    asChild
                   >
-                    Learn More
-                    <ArrowRight className="w-4 h-4 ml-2" />
+                    <Link href="#contact" scroll={true}>
+                      Learn More
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Link>
                   </Button>
                 </CardContent>
               </Card>
@@ -123,10 +121,12 @@ const Services = () => {
               size="lg"
               variant="secondary"
               className="shadow-xl hover:shadow-2xl transition-all min-w-[200px] rounded-full"
-              onClick={() => router.push('/auth?view=signup')}
+              asChild
             >
-              Start Risk Assessment
-              <ArrowRight className="ml-2 w-5 h-5" />
+              <Link href="/auth?view=signup">
+                Start Risk Assessment
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Link>
             </Button>
           </div>
         </div>
