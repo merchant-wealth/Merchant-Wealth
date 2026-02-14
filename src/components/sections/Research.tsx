@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -588,8 +590,8 @@ const Research = () => {
                           </td>
                           <td className="p-4">
                             <div className={`flex items-center ${fund.returns_1y && fund.returns_1y > 15 ? 'text-success' :
-                                fund.returns_1y && fund.returns_1y > 10 ? 'text-warning' :
-                                  'text-muted-foreground'
+                              fund.returns_1y && fund.returns_1y > 10 ? 'text-warning' :
+                                'text-muted-foreground'
                               }`}>
                               {fund.returns_1y && fund.returns_1y > 0 ?
                                 <TrendingUp className="w-3 h-3 mr-1" /> :
@@ -601,8 +603,8 @@ const Research = () => {
                           </td>
                           <td className="p-4">
                             <div className={`flex items-center ${fund.returns_3y && fund.returns_3y > 15 ? 'text-success' :
-                                fund.returns_3y && fund.returns_3y > 10 ? 'text-warning' :
-                                  'text-muted-foreground'
+                              fund.returns_3y && fund.returns_3y > 10 ? 'text-warning' :
+                                'text-muted-foreground'
                               }`}>
                               {fund.returns_3y && fund.returns_3y > 0 ?
                                 <TrendingUp className="w-3 h-3 mr-1" /> :
@@ -614,8 +616,8 @@ const Research = () => {
                           </td>
                           <td className="p-4">
                             <div className={`flex items-center ${fund.returns_5y && fund.returns_5y > 15 ? 'text-success' :
-                                fund.returns_5y && fund.returns_5y > 10 ? 'text-warning' :
-                                  'text-muted-foreground'
+                              fund.returns_5y && fund.returns_5y > 10 ? 'text-warning' :
+                                'text-muted-foreground'
                               }`}>
                               {fund.returns_5y && fund.returns_5y > 0 ?
                                 <TrendingUp className="w-3 h-3 mr-1" /> :
