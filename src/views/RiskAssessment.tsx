@@ -359,9 +359,12 @@ const RiskAssessment = () => {
     // Generate personalized insights based on answers
     const insights = generatePersonalizedInsights(data);
 
+    // Scale to 40
+    const scoreOutOf40 = Math.round((totalScore / maxPossibleScore) * 40);
+
     return {
       category,
-      score: Math.round(totalScore),
+      score: scoreOutOf40,
       explanation,
       profile: `${profile}\n\n${insights}`
     };
@@ -539,7 +542,7 @@ const RiskAssessment = () => {
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="font-semibold">Risk Score:</span>
-                    <span className="text-lg font-bold">{existingAssessment.risk_score}/100</span>
+                    <span className="text-lg font-bold">{existingAssessment.risk_score > 40 ? Math.round((existingAssessment.risk_score / 100) * 40) : existingAssessment.risk_score}/40</span>
                   </div>
                   <p className="text-sm text-muted-foreground mt-2">
                     Last updated: {new Date(existingAssessment.created_at).toLocaleDateString()}
@@ -594,9 +597,8 @@ const RiskAssessment = () => {
               <Button
                 variant="link"
                 onClick={() => router.push('/auth')}
-                className="text-secondary"
               >
-                Sign in to save results
+                Join Merchant Wealth
               </Button>
             )}
           </CardContent>
@@ -790,7 +792,7 @@ const RiskAssessment = () => {
             </CardTitle>
             <div className="text-center">
               <div className="text-4xl font-bold text-secondary mb-2">
-                Score: {riskResult.score}/{Math.round(questions.length * 3.2)}
+                Score: {riskResult.score}/40
               </div>
               <div className="w-full h-4 bg-muted rounded-full overflow-hidden">
                 <div
@@ -798,7 +800,7 @@ const RiskAssessment = () => {
                     riskResult.category === 'Moderate' ? 'bg-gradient-to-r from-yellow-500 to-orange-500' :
                       'bg-gradient-to-r from-red-500 to-red-600'
                     }`}
-                  style={{ width: `${(riskResult.score / (questions.length * 3.2)) * 100}%` }}
+                  style={{ width: `${(riskResult.score / 40) * 100}%` }}
                 />
               </div>
             </div>

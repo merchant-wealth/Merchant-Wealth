@@ -7,7 +7,7 @@ import CTA from '@/components/sections/CTA';
 import Footer from '@/components/layout/Footer';
 import { supabase } from "@/integrations/supabase/client";
 
-export const revalidate = 3600; // Revalidate every hour
+export const revalidate = 0; // Disable caching for immediate updates
 
 async function getLatestBlogs() {
     const { data } = await supabase
@@ -25,7 +25,10 @@ async function getLatestBlogs() {
         .order('published_at', { ascending: false })
         .limit(4);
 
-    return data || [];
+    return (data || []).map(blog => ({
+        ...blog,
+        published_at: blog.published_at || new Date().toISOString()
+    }));
 }
 
 export default async function HomePage() {

@@ -10,10 +10,10 @@ interface BlogPost {
   id: string;
   title: string;
   slug: string;
-  thumbnail_url?: string;
-  short_description?: string;
+  thumbnail_url?: string | null;
+  short_description?: string | null;
   published_at: string;
-  author_username: string;
+  author_username: string | null;
 }
 
 interface BlogProps {
@@ -78,7 +78,7 @@ const Blog = ({ posts: blogPosts = [] }: BlogProps) => {
                     <CardContent className="p-6 flex flex-col flex-grow">
                       <div className="flex items-center space-x-2 text-xs font-medium text-primary mb-3">
                         <User className="w-3 h-3" />
-                        <span>{post.author_username || "Merchant Wealth"}</span>
+                        <span>Hasan Merchant</span>
                       </div>
 
                       <CardTitle className="text-xl font-bold mb-3 leading-snug group-hover:text-primary transition-colors">

@@ -4,10 +4,15 @@ import { createClient } from "@supabase/supabase-js";
 import { sendEmail, sendSupportEmail } from "@/lib/mail";
 import { generateEmailHtml } from "@/lib/email-templates";
 
-// Initialize Supabase Client for Server Actions
+// Initialize Supabase Client for Public Actions
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 const supabase = createClient(supabaseUrl, supabaseKey);
+
+// Initialize Supabase Admin Client for Privileged Actions (bypassing RLS)
+// Note: This requires SUPABASE_SERVICE_ROLE_KEY to be set in .env
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const adminSupabase = serviceRoleKey ? createClient(supabaseUrl, serviceRoleKey) : null;
 
 interface ContactData {
   name: string;
@@ -97,8 +102,9 @@ export async function replyToMessage(
 
     if (!emailResult.success) throw new Error("Failed to send email");
 
-    // 2. Update Status in Database
-    const { error: dbError } = await supabase
+    // 2. Update Status in Database (Using Admin Client if available to ensure permission)
+    const client = adminSupabase || supabase;
+    const { error: dbError } = await client
       .from("contact_submissions")
       .update({ status: "replied" })
       .eq("id", submissionId);
@@ -108,6 +114,44 @@ export async function replyToMessage(
     return { success: true };
   } catch (error: any) {
     console.error("Reply Action Error:", error);
+    return { success: false, error: error.message };
+  }
+}
+
+export async function getContactSubmissions() {
+  try {
+    if (!adminSupabase) {
+      console.warn("SUPABASE_SERVICE_ROLE_KEY is missing. Fetching contact submissions might fail due to RLS.");
+      // Fallback to anon client, which will likely return [] if RLS blocks it.
+      // We return a specific error to prompt the user.
+      return { success: false, error: "Service Role Key missing in server configuration." };
+    }
+
+    const { data, error } = await adminSupabase
+      .from("contact_submissions")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw new Error(error.message);
+
+    return { success: true, data };
+  } catch (error: any) {
+    console.error("Fetch Submissions Error:", error);
+    return { success: false, error: error.message };
+  }
+}
+
+export async function updateSubmissionStatus(id: string, status: string) {
+  try {
+    const client = adminSupabase || supabase;
+    const { error } = await client
+      .from("contact_submissions")
+      .update({ status })
+      .eq("id", id);
+
+    if (error) throw new Error(error.message);
+    return { success: true };
+  } catch (error: any) {
     return { success: false, error: error.message };
   }
 }

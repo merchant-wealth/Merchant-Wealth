@@ -72,13 +72,23 @@ const ContactManager = () => {
 
     const fetchSubmissions = async () => {
         try {
-            const { data, error } = await supabase
-                .from('contact_submissions' as any)
-                .select('*')
-                .order('created_at', { ascending: false });
+            // Use Server Action to bypass RLS
+            // We optimize by dynamially importing to avoid build issues if mixed environment
+            const { getContactSubmissions } = await import("@/app/actions/contact");
+            const result = await getContactSubmissions();
 
-            if (error) throw error;
-            setSubmissions((data as unknown as ContactSubmission[]) || []);
+            if (result.success && result.data) {
+                setSubmissions(result.data as unknown as ContactSubmission[]);
+            } else {
+                console.error("Failed to fetch submissions:", result.error);
+                if (result.error?.includes("Service Role Key missing")) {
+                    toast({
+                        title: "Configuration Error",
+                        description: "SUPABASE_SERVICE_ROLE_KEY is missing in .env. Admin features limited.",
+                        variant: "destructive"
+                    });
+                }
+            }
         } catch (error) {
             console.error('Error fetching submissions:', error);
         } finally {
@@ -141,14 +151,24 @@ const ContactManager = () => {
 
     const updateStatus = async (id: string, newStatus: ContactSubmission['status']) => {
         try {
-            const { error } = await supabase
-                .from('contact_submissions' as any)
-                .update({ status: newStatus })
-                .eq('id', id);
+            const { updateSubmissionStatus } = await import("@/app/actions/contact");
+            const result = await updateSubmissionStatus(id, newStatus);
 
-            if (error) throw error;
+            if (!result.success) {
+                throw new Error(result.error);
+            }
+
+            // Updating local state to reflect change immediately
+            setSubmissions(prev =>
+                prev.map(s => s.id === id ? { ...s, status: newStatus } : s)
+            );
         } catch (error) {
             console.error('Error updating status:', error);
+            toast({
+                title: "Update Failed",
+                description: "Could not update status",
+                variant: "destructive"
+            });
         }
     };
 

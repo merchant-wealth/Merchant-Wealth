@@ -9,6 +9,7 @@ import ClientManagement from "@/components/admin/ClientManagement";
 import ContactManager from "@/components/admin/ContactManager";
 import UserManagement from "@/components/admin/UserManagement";
 import SettingsPanel from "@/components/admin/SettingsPanel";
+import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -101,6 +102,8 @@ const AdminDashboard = () => {
         <div className="p-6">
           {activeTab === 'overview' && (
             <div className="space-y-6">
+              <AnalyticsDashboard />
+
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

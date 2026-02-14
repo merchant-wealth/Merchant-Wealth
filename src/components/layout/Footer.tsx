@@ -1,6 +1,6 @@
 "use client";
 
-import { TrendingUp, Mail, Phone, MapPin, Twitter, Linkedin, Instagram, Youtube } from "lucide-react";
+import { Mail, Phone, MapPin, Twitter, Linkedin, Instagram, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import NewsletterPopup from "@/components/features/NewsletterPopup";
@@ -13,15 +13,15 @@ const Footer = () => {
   const quickLinks = [
     { name: "Home", href: "#home" },
     { name: "Services", href: "#services" },
-    { name: "Research Tools", href: "#research" },
-    { name: "Blog", href: "#blog" },
+
+    { name: "Blog", href: "/blog" },
     { name: "Contact", href: "#contact" },
   ];
 
   const services = [
     { name: "Mutual Fund Reviews", href: "#services" },
     { name: "Goal-Based Planning", href: "#services" },
-    { name: "Investment Research", href: "#services" },
+
   ];
 
   const legalLinks = [
@@ -32,10 +32,10 @@ const Footer = () => {
   ];
 
   const socialLinks = [
-    { name: "Twitter", icon: Twitter, href: "#" },
-    { name: "LinkedIn", icon: Linkedin, href: "#" },
-    { name: "Instagram", icon: Instagram, href: "https://www.instagram.com/merchantwealth.in/#" },
-    { name: "YouTube", icon: Youtube, href: "#" },
+    { name: "Twitter", icon: Twitter, href: "https://x.com/merchantwealth_" },
+    { name: "LinkedIn", icon: Linkedin, href: "https://www.linkedin.com/company/merchantwealthofficial/" },
+    { name: "Instagram", icon: Instagram, href: "https://www.instagram.com/merchantwealth.in/" },
+    { name: "YouTube", icon: Youtube, href: "https://youtube.com/@Merchantwealthofficial" },
   ];
 
   return (
@@ -73,14 +73,14 @@ const Footer = () => {
 
             {/* Contact Information */}
             <div className="space-y-4">
-              <div className="flex items-center space-x-3 text-slate-400 hover:text-white transition-colors group">
+              <a href="mailto:hasanmerchant@merchantwealth.in" className="flex items-center space-x-3 text-slate-400 hover:text-white transition-colors group">
                 <Mail className="w-4 h-4 text-emerald-500 group-hover:text-emerald-400 transition-colors" />
                 <span className="text-sm">hasanmerchant@merchantwealth.in</span>
-              </div>
-              <div className="flex items-center space-x-3 text-slate-400 hover:text-white transition-colors group">
+              </a>
+              <a href="tel:+919769584066" className="flex items-center space-x-3 text-slate-400 hover:text-white transition-colors group">
                 <Phone className="w-4 h-4 text-emerald-500 group-hover:text-emerald-400 transition-colors" />
                 <span className="text-sm">+91 97695 84066</span>
-              </div>
+              </a>
               <div className="flex items-center space-x-3 text-slate-400 hover:text-white transition-colors group">
                 <MapPin className="w-4 h-4 text-emerald-500 group-hover:text-emerald-400 transition-colors" />
                 <span className="text-sm">Mumbai, Maharashtra</span>
@@ -143,6 +143,8 @@ const Footer = () => {
                 <a
                   key={social.name}
                   href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-10 h-10 border border-slate-700 rounded-full flex items-center justify-center hover:bg-emerald-500/20 hover:border-emerald-500/50 hover:text-emerald-400 transition-all duration-200 text-slate-400"
                   aria-label={social.name}
                 >

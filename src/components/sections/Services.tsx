@@ -1,9 +1,15 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Search, Target, ArrowRight, Star } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
+import RiskAssessmentModal from "@/components/modals/RiskAssessmentModal";
 
 const Services = () => {
+  const [showRiskModal, setShowRiskModal] = useState(false);
+
   const services = [
     {
       icon: Search,
@@ -121,16 +127,15 @@ const Services = () => {
               size="lg"
               variant="secondary"
               className="shadow-xl hover:shadow-2xl transition-all min-w-[200px] rounded-full"
-              asChild
+              onClick={() => setShowRiskModal(true)}
             >
-              <Link href="/auth?view=signup">
-                Start Risk Assessment
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Link>
+              Start Risk Assessment
+              <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
           </div>
         </div>
       </div>
+      <RiskAssessmentModal isOpen={showRiskModal} onOpenChange={setShowRiskModal} />
     </section>
   );
 };

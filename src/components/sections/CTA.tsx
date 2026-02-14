@@ -36,7 +36,7 @@ export default function CTA() {
                                 className="rounded-full h-16 px-10 text-lg font-semibold bg-white text-primary hover:bg-white/90 transition-all duration-300 shadow-xl shadow-black/5 border-0 hover:text-primary"
                                 asChild
                             >
-                                <Link href="/risk-assessment">
+                                <Link href="/auth?view=signup">
                                     Start Your Journey
                                 </Link>
                             </Button>

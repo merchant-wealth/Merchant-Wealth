@@ -268,7 +268,10 @@ const RiskAssessmentModal = ({ isOpen, onOpenChange }: RiskAssessmentModalProps)
             profile = 'Optimized for steady returns with Debt MFs and Fixed Income.';
         }
 
-        return { category, score: Math.round(totalScore), explanation, profile };
+        // Scale to 40
+        const scoreOutOf40 = Math.round((totalScore / maxPossibleScore) * 40);
+
+        return { category, score: scoreOutOf40, explanation, profile };
     };
 
     const handleStart = () => {
@@ -543,7 +546,7 @@ const RiskAssessmentModal = ({ isOpen, onOpenChange }: RiskAssessmentModalProps)
 
                                 <div className="space-y-2">
                                     <h2 className="text-3xl font-bold text-primary">You are a {riskResult.category} Investor</h2>
-                                    <p className="text-xl font-semibold text-secondary">{riskResult.score}/100 Risk Score</p>
+                                    <p className="text-xl font-semibold text-secondary">{riskResult.score}/40 Risk Score</p>
                                 </div>
 
                                 <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-xl text-left border">
@@ -556,7 +559,7 @@ const RiskAssessmentModal = ({ isOpen, onOpenChange }: RiskAssessmentModalProps)
                                     className="w-full h-14 bg-secondary hover:bg-secondary-light font-bold text-lg"
                                     onClick={() => onOpenChange(false)}
                                 >
-                                    Explore Recommended Funds
+                                    <a href="/auth">Join Merchant Wealth</a>
                                 </Button>
                             </motion.div>
                         )}

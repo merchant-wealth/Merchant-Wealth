@@ -9,6 +9,7 @@ import { SiteHeader } from '@/components/site-header';
 import Footer from '@/components/layout/Footer';
 import StickyShareButtons from '@/components/blog/StickyShareButtons';
 import { Badge } from '@/components/ui/badge';
+import ViewTracker from '@/components/blog/ViewTracker';
 
 interface Blog {
   id: string;
@@ -98,6 +99,8 @@ const BlogDetailPage = () => {
         title={blog.title}
       />
 
+      <ViewTracker blogId={blog.id} />
+
       <article className="pt-24 pb-16">
         {/* Hero Section Container */}
         <div className="container mx-auto px-4">
@@ -130,7 +133,7 @@ const BlogDetailPage = () => {
                 <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center">
                   <User className="h-4 w-4 text-slate-600" />
                 </div>
-                <span className="font-medium text-slate-700">{blog.author_username || 'Merchant Wealth Team'}</span>
+                <span className="font-medium text-slate-700">Hasan Merchant</span>
               </div>
 
               <div className="flex items-center space-x-2">
