@@ -12,6 +12,7 @@ import { SiteHeader } from '@/components/site-header';
 import Footer from '@/components/layout/Footer';
 import CTA from '@/components/sections/CTA';
 import { Skeleton } from '@/components/ui/skeleton';
+import Image from "next/image";
 
 interface Blog {
   id: string;
@@ -185,10 +186,13 @@ const BlogPage = () => {
                   {/* Image */}
                   <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-muted shadow-sm">
                     {featuredBlog.thumbnail_url ? (
-                      <img
+                      <Image
                         src={featuredBlog.thumbnail_url}
                         alt={featuredBlog.title}
-                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        fill
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 800px"
+                        priority
                       />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-secondary/5 to-primary/5 flex items-center justify-center">
@@ -220,7 +224,7 @@ const BlogPage = () => {
                       </div>
                       <div className="text-sm">
                         <span className="font-medium text-foreground">
-                          {featuredBlog.author_username || 'Merchant Wealth'}
+                          Hasan Merchant
                         </span>
                         <span className="text-muted-foreground mx-2">·</span>
                         <span className="text-muted-foreground">
@@ -246,10 +250,12 @@ const BlogPage = () => {
                     {/* Thumbnail */}
                     <div className="relative w-28 h-20 shrink-0 overflow-hidden rounded-lg bg-muted">
                       {blog.thumbnail_url ? (
-                        <img
+                        <Image
                           src={blog.thumbnail_url}
                           alt={blog.title}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                          fill
+                          className="object-cover transition-transform duration-500 group-hover:scale-110"
+                          sizes="150px"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-secondary/5 to-primary/5">
@@ -348,10 +354,12 @@ const BlogPage = () => {
                     {/* Image */}
                     <div className="relative aspect-[16/10] overflow-hidden">
                       {blog.thumbnail_url ? (
-                        <img
+                        <Image
                           src={blog.thumbnail_url}
                           alt={blog.title}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          fill
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                         />
                       ) : (
                         <div className="w-full h-full bg-gradient-to-br from-secondary/5 to-primary/5 flex items-center justify-center">
@@ -365,7 +373,7 @@ const BlogPage = () => {
                       {/* Author */}
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2.5">
                         <User className="w-3 h-3" />
-                        <span>{blog.author_username || 'Merchant Wealth'}</span>
+                        <span>Hasan Merchant</span>
                       </div>
 
                       {/* Title */}

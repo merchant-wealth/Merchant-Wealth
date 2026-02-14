@@ -3,7 +3,8 @@
 import { Mail, Phone, MapPin, Twitter, Linkedin, Instagram, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import NewsletterPopup from "@/components/features/NewsletterPopup";
+import dynamic from "next/dynamic";
+const NewsletterPopup = dynamic(() => import("@/components/features/NewsletterPopup"), { ssr: false });
 import Image from "next/image";
 
 const Footer = () => {
@@ -134,7 +135,7 @@ const Footer = () => {
               className="mb-8 w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium h-11 border-none"
               onClick={() => setIsNewsletterOpen(true)}
             >
-              Subscribe to Newsletter
+              Merchant Wealth Letter
             </Button>
 
             {/* Social Media Links */}

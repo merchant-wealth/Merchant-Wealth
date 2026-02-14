@@ -9,6 +9,14 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const revalidate = 0; // Disable caching for immediate updates
 
+export const metadata = {
+    title: "Merchant Wealth | Redefining Financial Freedom & Legacy",
+    description: "Welcome to Merchant Wealth. We provide tailored financial solutions, risk assessment, and strategic investment planning to secure your future.",
+    alternates: {
+        canonical: 'https://merchant-wealth.com',
+    },
+};
+
 async function getLatestBlogs() {
     const { data } = await supabase
         .from('blogs')

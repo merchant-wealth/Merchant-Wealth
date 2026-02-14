@@ -43,9 +43,14 @@ const NewsletterPopup = ({ isOpen, onClose }: NewsletterPopupProps) => {
     setIsSubmitting(true);
 
     try {
-      // Here you would typically send the data to your backend
-      // For now, we'll just simulate a successful submission
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Dynamic import to avoid bundling server actions in client component if not needed immediately
+      const { subscribeToNewsletter } = await import("@/app/actions/newsletter");
+
+      const result = await subscribeToNewsletter(formData);
+
+      if (!result.success) {
+        throw new Error(result.error || "Subscription failed");
+      }
 
       toast({
         title: "Successfully Subscribed! ✓",
@@ -54,10 +59,10 @@ const NewsletterPopup = ({ isOpen, onClose }: NewsletterPopupProps) => {
 
       setFormData({ name: "", email: "", phone: "", preference: "email" });
       onClose();
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: "Subscription Failed",
-        description: "Something went wrong. Please try again.",
+        description: error.message || "Something went wrong. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -71,7 +76,7 @@ const NewsletterPopup = ({ isOpen, onClose }: NewsletterPopupProps) => {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Mail className="w-5 h-5 text-primary" />
-            Subscribe to Newsletter
+            Merchant Wealth Letter
           </DialogTitle>
           <DialogDescription>
             Get weekly market insights and investment tips delivered directly to you.

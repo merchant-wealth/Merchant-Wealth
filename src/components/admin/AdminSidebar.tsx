@@ -10,7 +10,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { User, LogOut, ChevronsUpDown, LayoutDashboard, FileText, Target, Users, Settings, MessageSquare } from "lucide-react";
+import { User, LogOut, ChevronsUpDown, LayoutDashboard, FileText, Target, Users, Settings, MessageSquare, Mail } from "lucide-react";
 import {
     Sidebar,
     SidebarContent,
@@ -101,6 +101,7 @@ const AdminSidebar = ({ activeTab, setActiveTab }: AdminSidebarProps) => {
         { id: 'clients', label: 'Client Management', icon: Target },
         { id: 'messages', label: 'Messages', icon: MessageSquare },
         { id: 'users', label: 'User Management', icon: Users },
+        { id: 'newsletter', label: 'Newsletter', icon: Mail },
     ];
 
     return (

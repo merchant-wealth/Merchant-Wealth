@@ -8,13 +8,17 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { useState, useEffect } from "react";
-import RiskAssessmentModal from "@/components/modals/RiskAssessmentModal";
+import dynamic from "next/dynamic";
+
+const RiskAssessmentModal = dynamic(() => import("@/components/modals/RiskAssessmentModal"), { ssr: false });
+const NewsletterPopup = dynamic(() => import("@/components/features/NewsletterPopup"), { ssr: false });
 
 const Hero = ({ onNewsletterClick }: { onNewsletterClick?: () => void }) => {
   const router = useRouter();
   const words = ["Investors.", "Wealth.", "Growth.", "Future."];
   const [index, setIndex] = useState(0);
   const [showRiskModal, setShowRiskModal] = useState(false);
+  const [showNewsletter, setShowNewsletter] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -93,11 +97,9 @@ const Hero = ({ onNewsletterClick }: { onNewsletterClick?: () => void }) => {
               variant="outline"
               size="lg"
               className="rounded-full h-14 px-8 text-lg font-medium border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/50 backdrop-blur-sm"
-              asChild
+              onClick={() => setShowNewsletter(true)}
             >
-              <Link href="#newsletter" scroll={true}>
-                Subscribe Newsletter
-              </Link>
+              Merchant Wealth Letter
             </Button>
           </div>
 
@@ -115,6 +117,7 @@ const Hero = ({ onNewsletterClick }: { onNewsletterClick?: () => void }) => {
       </AuroraBackground>
 
       <RiskAssessmentModal isOpen={showRiskModal} onOpenChange={setShowRiskModal} />
+      <NewsletterPopup isOpen={showNewsletter} onClose={() => setShowNewsletter(false)} />
     </section >
   );
 };

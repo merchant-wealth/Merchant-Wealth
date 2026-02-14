@@ -5,7 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Search, Target, ArrowRight, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import RiskAssessmentModal from "@/components/modals/RiskAssessmentModal";
+import dynamic from "next/dynamic";
+const RiskAssessmentModal = dynamic(() => import("@/components/modals/RiskAssessmentModal"), { ssr: false });
 
 const Services = () => {
   const [showRiskModal, setShowRiskModal] = useState(false);

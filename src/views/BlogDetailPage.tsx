@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
+import Image from "next/image";
 import { useParams, useRouter } from 'next/navigation';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
@@ -150,12 +150,15 @@ const BlogDetailPage = () => {
 
           {/* Featured Image - Wide and Cinematic */}
           {blog.thumbnail_url && (
-            <div className="max-w-5xl mx-auto mb-16 relative group">
+            <div className="max-w-5xl mx-auto mb-16 relative group aspect-video rounded-3xl overflow-hidden shadow-2xl border border-slate-200/50">
               <div className="absolute inset-0 bg-teal-500/20 blur-2xl rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 -z-10"></div>
-              <img
+              <Image
                 src={blog.thumbnail_url}
                 alt={blog.title}
-                className="w-full h-auto max-h-[600px] object-cover rounded-2xl shadow-2xl border border-slate-200/50"
+                fill
+                className="object-cover"
+                sizes="(max-width: 1200px) 100vw, 1200px"
+                priority
               />
             </div>
           )}

@@ -10,11 +10,12 @@ import ContactManager from "@/components/admin/ContactManager";
 import UserManagement from "@/components/admin/UserManagement";
 import SettingsPanel from "@/components/admin/SettingsPanel";
 import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
+import NewsletterManager from "@/components/admin/NewsletterManager";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { BarChart3, FileText, Users, TrendingUp } from "lucide-react";
+import { BarChart3, FileText, Users, TrendingUp, Mail } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
 interface Stats {
@@ -189,6 +190,14 @@ const AdminDashboard = () => {
                       <Users className="h-4 w-4 mr-2" />
                       Manage Users
                     </Button>
+                    <Button
+                      onClick={() => setActiveTab('newsletter')}
+                      className="w-full justify-start"
+                      variant="outline"
+                    >
+                      <Mail className="h-4 w-4 mr-2" />
+                      Newsletter Subscribers
+                    </Button>
                   </CardContent>
                 </Card>
 
@@ -219,6 +228,8 @@ const AdminDashboard = () => {
           {activeTab === 'messages' && <ContactManager />}
 
           {activeTab === 'users' && <UserManagement />}
+
+          {activeTab === 'newsletter' && <NewsletterManager />}
 
           {activeTab === 'settings' && <SettingsPanel />}
         </div>
