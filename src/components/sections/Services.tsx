@@ -99,8 +99,8 @@ const Services = () => {
                     className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 transition-all duration-300"
                     asChild
                   >
-                    <Link href="#contact" scroll={true}>
-                      Learn More
+                    <Link href="/contact" scroll={true}>
+                      Contact Us
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </Link>
                   </Button>

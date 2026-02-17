@@ -10,7 +10,11 @@ import {
     RefreshCw,
     FileText,
     TrendingUp,
+    Moon,
+    Sun,
 } from "lucide-react"
+
+import Image from "next/image"
 
 import { NavMain } from "@/components/nav-main"
 import { NavProjects } from "@/components/nav-projects"
@@ -27,6 +31,7 @@ import {
     SidebarRail,
 } from "@/components/ui/sidebar"
 import { useAuth } from "@/contexts/AuthContext"
+import { SidebarThemeSwitcher } from "@/components/sidebar-theme-switcher"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const { user } = useAuth();
@@ -88,7 +93,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 items: [
                     {
                         title: "Risk Profile",
-                        url: "/risk-assessment",
+                        url: "/dashboard",
                     },
                     {
                         title: "Recommendations",
@@ -123,7 +128,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         projects: [
             {
                 name: "Update Risk Profile",
-                url: "/risk-assessment",
+                url: "/dashboard",
                 icon: RefreshCw,
             },
             {
@@ -141,8 +146,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
                             <a href="#">
-                                <div className="flex aspect-square size-8 items-center justify-center rounded-[10px] bg-white overflow-hidden text-sidebar-primary-foreground">
-                                    <img src="/images/logo.png" alt="Merchant Wealth" className="size-4 object-contain" />
+                                <div className="flex aspect-square size-8 items-center justify-center rounded-[10px] bg-white overflow-hidden text-sidebar-primary-foreground relative">
+                                    <Image src="/images/logo.png" alt="Merchant Wealth" fill className="object-contain p-1" />
                                 </div>
                                 <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
                                     <span className="truncate font-medium">Merchant Wealth</span>
@@ -159,6 +164,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <NavSecondary items={data.navSecondary} className="mt-auto" />
             </SidebarContent>
             <SidebarFooter>
+                <SidebarThemeSwitcher />
                 <NavUser user={data.user} />
             </SidebarFooter>
             <SidebarRail />

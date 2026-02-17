@@ -28,7 +28,12 @@ interface FormData {
   preferredProducts: string[];
 }
 
-const RiskAssessment = () => {
+interface RiskAssessmentProps {
+  onComplete?: () => void;
+  closeModal?: () => void;
+}
+
+const RiskAssessment = ({ onComplete, closeModal }: RiskAssessmentProps) => {
   const { user, loading } = useAuth();
   const [step, setStep] = useState<'start' | 'questionnaire' | 'contact' | 'results'>('start');
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -471,6 +476,9 @@ const RiskAssessment = () => {
       setRiskResult(riskResult);
       setStep('results');
 
+      // Notify parent to refresh dashboard data
+      if (onComplete) onComplete();
+
       toast({
         title: isEditMode ? "Assessment Updated!" : "Assessment Complete!",
         description: "Your risk profile has been calculated successfully.",
@@ -516,7 +524,7 @@ const RiskAssessment = () => {
 
   if (step === 'start') {
     return (
-      <div className="min-h-screen bg-gradient-subtle flex items-center justify-center p-4">
+      <div className="flex items-center justify-center p-4">
         <Card className="max-w-2xl w-full shadow-elegant">
           <CardHeader className="text-center space-y-6">
             <div className="mx-auto w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center">
@@ -574,7 +582,7 @@ const RiskAssessment = () => {
                 <Button
                   size="lg"
                   variant="outline"
-                  onClick={() => router.push('/dashboard')}
+                  onClick={() => closeModal ? closeModal() : router.push('/dashboard')}
                   className="w-full"
                 >
                   View Dashboard
@@ -609,7 +617,7 @@ const RiskAssessment = () => {
 
   if (step === 'questionnaire') {
     return (
-      <div className="min-h-screen bg-gradient-subtle flex items-center justify-center p-4">
+      <div className="flex items-center justify-center p-4">
         <Card className="max-w-2xl w-full shadow-elegant">
           <CardHeader>
             <div className="flex justify-between items-center mb-4">
@@ -716,7 +724,7 @@ const RiskAssessment = () => {
 
   if (step === 'contact') {
     return (
-      <div className="min-h-screen bg-gradient-subtle flex items-center justify-center p-4">
+      <div className="flex items-center justify-center p-4">
         <Card className="max-w-2xl w-full shadow-elegant">
           <CardHeader>
             <CardTitle className="text-2xl font-poppins text-primary text-center">
@@ -781,7 +789,7 @@ const RiskAssessment = () => {
 
   if (step === 'results' && riskResult) {
     return (
-      <div className="min-h-screen bg-gradient-subtle flex items-center justify-center p-4">
+      <div className="flex items-center justify-center p-4">
         <Card className="max-w-3xl w-full shadow-elegant">
           <CardHeader className="text-center space-y-6">
             <div className="mx-auto w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center">

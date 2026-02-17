@@ -23,11 +23,18 @@ const Navigation = () => {
 
   // Scroll handler for Transparent -> White transition & Shrink logic
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      if (window.scrollY > 10) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          if (window.scrollY > 10) {
+            setIsScrolled(true);
+          } else {
+            setIsScrolled(false);
+          }
+          ticking = false;
+        });
+        ticking = true;
       }
     };
     window.addEventListener("scroll", handleScroll);
@@ -134,7 +141,7 @@ const Navigation = () => {
                 <Button
                   variant="default"
                   className="bg-secondary hover:bg-secondary-light text-secondary-foreground shadow-sm hover:shadow-md transition-all"
-                  onClick={() => router.push('/risk-assessment')}
+                  onClick={() => router.push('/dashboard')}
                 >
                   Take Risk Profile
                 </Button>
@@ -208,7 +215,7 @@ const Navigation = () => {
                     className="w-full bg-secondary hover:bg-secondary-light text-secondary-foreground"
                     onClick={() => {
                       setIsOpen(false);
-                      router.push('/risk-assessment');
+                      router.push('/dashboard');
                     }}
                   >
                     Take Risk Profile

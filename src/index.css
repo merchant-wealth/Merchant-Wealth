@@ -446,27 +446,24 @@
   margin-bottom: 0;
 }
 
-/* CSS for View Transitions to work smoothly */
-::view-transition-old(root),
+/* Smooth crossfade theme transition */
+::view-transition-old(root) {
+  animation: theme-fade-out 400ms ease-in-out forwards;
+  z-index: 1;
+}
+
 ::view-transition-new(root) {
-  animation: none;
+  animation: theme-fade-in 400ms ease-in-out forwards;
+  z-index: 9999;
   mix-blend-mode: normal;
 }
 
-/* Ensure the dark mode doesn't just fade, but allows the clip-path to work */
-::view-transition-old(root) {
-  z-index: 1;
+@keyframes theme-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
-::view-transition-new(root) {
-  z-index: 9999;
-}
-
-/* Dark mode reveal specific */
-.dark::view-transition-old(root) {
-  z-index: 9999;
-}
-
-.dark::view-transition-new(root) {
-  z-index: 1;
+@keyframes theme-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
