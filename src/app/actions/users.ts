@@ -1,0 +1,75 @@
+"use server";
+
+import { createClient } from "@supabase/supabase-js";
+
+// Privileged Supabase client (service role) — bypasses RLS and can access the
+// Auth Admin API. Required to permanently delete a user account.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+const adminSupabase = serviceRoleKey
+  ? createClient(supabaseUrl, serviceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    })
+  : null;
+
+// Public tables that reference a user via `user_id`. These are cleared before
+// the auth account is removed so deletion succeeds even when foreign keys are
+// not configured with ON DELETE CASCADE.
+const USER_OWNED_TABLES = [
+  "risk_assessments",
+  "client_goals",
+  "client_recommendations",
+  "yearly_reviews",
+  "user_roles",
+  "profiles",
+] as const;
+
+/**
+ * Permanently deletes a user and all of their associated data.
+ *
+ * @param userId The auth user id (profiles.user_id) to remove.
+ */
+export async function deleteUser(userId: string) {
+  try {
+    if (!userId) {
+      return { success: false, error: "Missing user id." };
+    }
+
+    if (!adminSupabase) {
+      return {
+        success: false,
+        error:
+          "Server is missing SUPABASE_SERVICE_ROLE_KEY. Cannot delete users.",
+      };
+    }
+
+    // 1. Remove dependent rows in public tables first.
+    for (const table of USER_OWNED_TABLES) {
+      const { error } = await adminSupabase
+        .from(table)
+        .delete()
+        .eq("user_id", userId);
+
+      // Ignore "table/column does not exist" so a missing optional table does
+      // not block the deletion of the actual account.
+      if (error && !/does not exist/i.test(error.message)) {
+        throw new Error(`Failed clearing ${table}: ${error.message}`);
+      }
+    }
+
+    // 2. Permanently delete the auth account.
+    const { error: authError } = await adminSupabase.auth.admin.deleteUser(
+      userId
+    );
+
+    if (authError) {
+      throw new Error(`Failed deleting auth user: ${authError.message}`);
+    }
+
+    return { success: true };
+  } catch (error: any) {
+    console.error("Delete User Error:", error);
+    return { success: false, error: error.message };
+  }
+}
