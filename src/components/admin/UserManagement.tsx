@@ -21,7 +21,7 @@ import { Users, Mail, Phone, Calendar, Trash2, Loader2 } from 'lucide-react';
 
 interface UserProfile {
   id: string;
-  user_id: string;
+  user_id?: string;
   full_name?: string;
   phone?: string;
   created_at: string;
@@ -56,7 +56,16 @@ const UserManagement = () => {
 
     try {
       setIsDeleting(true);
-      const result = await deleteUser(userToDelete.user_id);
+
+      // The auth id may live in either `user_id` or `id` depending on the
+      // schema version, so fall back to whichever is present.
+      const authUserId = userToDelete.user_id || userToDelete.id;
+      const adminToken =
+        typeof window !== 'undefined'
+          ? localStorage.getItem('admin_token') ?? undefined
+          : undefined;
+
+      const result = await deleteUser(authUserId, adminToken);
 
       if (!result.success) {
         throw new Error(result.error || 'Failed to delete user');

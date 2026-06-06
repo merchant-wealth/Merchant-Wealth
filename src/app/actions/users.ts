@@ -22,15 +22,46 @@ const USER_OWNED_TABLES = [
   "client_recommendations",
   "yearly_reviews",
   "user_roles",
-  "profiles",
 ] as const;
+
+/**
+ * Verifies that the supplied admin session token belongs to an active admin.
+ * Uses the same RPC the admin auth context relies on, executed server-side
+ * with the service role so it cannot be bypassed from the client.
+ */
+async function assertAdmin(adminToken?: string) {
+  if (!adminToken) {
+    return { ok: false, error: "Unauthorized: missing admin session." };
+  }
+
+  const { data, error } = await adminSupabase!.rpc("admin_verify_session", {
+    p_token: adminToken,
+  });
+
+  const session = data as any;
+  if (error || !session?.success) {
+    return {
+      ok: false,
+      error: "Unauthorized: invalid or expired admin session.",
+    };
+  }
+
+  const role = session?.user?.role;
+  if (role && role !== "admin") {
+    return { ok: false, error: "Unauthorized: admin privileges required." };
+  }
+
+  return { ok: true as const };
+}
 
 /**
  * Permanently deletes a user and all of their associated data.
  *
- * @param userId The auth user id (profiles.user_id) to remove.
+ * @param userId     The auth user id (profiles.id / profiles.user_id) to remove.
+ * @param adminToken The current admin session token (from localStorage), used
+ *                   to verify the caller is an authenticated admin.
  */
-export async function deleteUser(userId: string) {
+export async function deleteUser(userId: string, adminToken?: string) {
   try {
     if (!userId) {
       return { success: false, error: "Missing user id." };
@@ -42,6 +73,12 @@ export async function deleteUser(userId: string) {
         error:
           "Server is missing SUPABASE_SERVICE_ROLE_KEY. Cannot delete users.",
       };
+    }
+
+    // 0. Authorization — only authenticated admins may delete users.
+    const auth = await assertAdmin(adminToken);
+    if (!auth.ok) {
+      return { success: false, error: auth.error };
     }
 
     // 1. Remove dependent rows in public tables first.
@@ -58,7 +95,18 @@ export async function deleteUser(userId: string) {
       }
     }
 
-    // 2. Permanently delete the auth account.
+    // 2. Remove the profile row. The auth id may live in either `id` (legacy
+    //    schema) or `user_id`, so match on both to be safe.
+    const { error: profileError } = await adminSupabase
+      .from("profiles")
+      .delete()
+      .or(`id.eq.${userId},user_id.eq.${userId}`);
+
+    if (profileError && !/does not exist/i.test(profileError.message)) {
+      throw new Error(`Failed clearing profiles: ${profileError.message}`);
+    }
+
+    // 3. Permanently delete the auth account.
     const { error: authError } = await adminSupabase.auth.admin.deleteUser(
       userId
     );
