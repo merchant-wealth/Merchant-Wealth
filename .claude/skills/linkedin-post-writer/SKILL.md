@@ -1,6 +1,6 @@
 ---
 name: linkedin-post-writer
-description: Draft a new LinkedIn post from scratch using one of 20 2026 hook formulas (anaphora, R.I.P., time-anchor, curiosity-gap, contrarian, controlled A/B, false-binary, and more) plus a founders-edition angle library, picked by engagement goal (comments, reposts, likes, saves). Runs the humanizer pass and schedules via Publora on approval. Use to write a post, find a hook or proven format, or get founder-specific angles. Not for reviewing existing drafts (use linkedin-humanizer --mode audit).
+description: Draft a new LinkedIn post from scratch using one of 20 2026 hook formulas (anaphora, R.I.P., time-anchor, curiosity-gap, contrarian, controlled A/B, false-binary, and more) plus a founders-edition angle library, picked by engagement goal (comments, reposts, likes, saves). Runs the humanizer pass, derives a matching carousel deck via linkedin-capital-markets-engine, and schedules via Publora on approval. Use to write a post, find a hook or proven format, or get founder-specific angles. Not for reviewing existing drafts (use linkedin-humanizer --mode audit).
 ---
 
 # LinkedIn Post Writer
@@ -72,8 +72,9 @@ If the user knows what they want the post to earn, start here, then narrow by to
    - No external links in body (move to first comment)
 4. **Humanizer pass.** Strip em dashes, AI vocab, rule-of-three, generic openers. Add at least 1 specific number, 1 named entity, 1 first-person concrete detail per 100 words.
 5. **Run audit.** Optionally invoke `linkedin-humanizer --mode audit` for algorithm + voice checks before showing to user.
-6. **Approval card.** Show: formula used, full draft, char count, suggested posting window (Tue/Wed/Thu 7:30-9:00 AM local), reaction targets from likely commenters.
-7. **On approval.** Call `lib.publish(kind="post", draft_text=<approved>, target_url="https://www.linkedin.com/post/new/", platforms=[{"platform":"linkedin","platformId":<id>}], scheduled_time=<iso_or_None>, media_urls=<list_or_None>)`. The wrapper handles Publora / manual / diy routing.
+6. **Carousel companion (default on).** Derive a carousel from the post you just drafted, never cold. Invoke the `linkedin-capital-markets-engine` skill and follow its own carousel-derivation step: its `references/carousel-spec.md` for slide-by-slide structure and copy limits, its `references/brand.md` for the locked Merchant Wealth palette (navy `#03214E`, teal `#38A78E`, paper `#F5F7FA`) — never propose alternative colors. Produce slide-by-slide copy plus a design brief, then offer either the HTML render path (that skill's `assets/carousel-render.html`, 1080x1350 slides, no dependencies) or a Canva hand-off if that connector is available. Skip this only if the user explicitly asks for text-only, or the post is a pure narrative / Confession / one-liner that doesn't suit a deck — say so rather than forcing one.
+7. **Approval card.** Show: formula used, full draft, char count, suggested posting window (Tue/Wed/Thu 7:30-9:00 AM local), reaction targets from likely commenters, and the carousel (slide count plus the deck itself or a link to it).
+8. **On approval.** Call `lib.publish(kind="post", draft_text=<approved>, target_url="https://www.linkedin.com/post/new/", platforms=[{"platform":"linkedin","platformId":<id>}], scheduled_time=<iso_or_None>, media_urls=<list_or_None>)` for the text post. The wrapper handles Publora / manual / diy routing. The carousel ships separately as slide copy plus the rendered deck (or a Canva link) — Publora publishes the text post, not the deck.
 
 ## Hard rules (from user feedback)
 
@@ -105,3 +106,4 @@ Global voice rules: see root `SKILL.md` §Voice rules. Additional skill-specific
 
 - `linkedin-humanizer` — aggressive AI-tell scrubber, plus `--mode audit` for pre-publish review
 - `linkedin-hook-extractor` — reverse-engineer a hook from a viral post you admire
+- `linkedin-capital-markets-engine` — supplies the carousel deck (step 6 above) in Merchant Wealth's locked brand palette; can also produce a compliance-gated version of the post itself plus a companion blog post
