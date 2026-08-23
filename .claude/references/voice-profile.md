@@ -31,6 +31,14 @@ your thoughts" unless the user explicitly asks for a CTA on that specific
 request. A reason to discuss, save, or send it to someone should come from
 the content being genuinely useful, not from asking for the action.
 
+## 0. Post length
+
+`linkedin-capital-markets-engine`'s `formula.md` targets 180-250 words. Add roughly 50 words to
+whatever that skill's own logic would otherwise produce — so ~230-300 for a normal post,
+proportionally more for anything already flagged "detailed." The extra length must be real
+content (a mechanism, a caveat, a second data point), never restatement or padding — every
+addition should still pass the "could ChatGPT have written this" filter in `content-engine.md`.
+
 ## 1. Voice fingerprint
 
 - Sentence rhythm: natural variation, not manufactured punchiness. Short
