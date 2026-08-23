@@ -13,6 +13,12 @@ Skills only load this profile when `filled: yes` below.
 - source: manual (chat interview)
 - updated: 2026-08-14
 
+**Also read `content-engine.md` in this folder, every draft.** That file is the strategy,
+research-process, and structure layer (PAIPS, hook engine, the 1-3-5 repurposing system, the
+17 content angles, the output format). This file stays the tone/fingerprint layer. The two were
+checked against each other and agree everywhere but one line of `linkedin-capital-markets-
+engine`'s `formula.md` (its forced signature-close) — see that file's Reconciliation section.
+
 ## Core objective
 
 Not "good finance posts." The test is whether a reader thinks *"I never
