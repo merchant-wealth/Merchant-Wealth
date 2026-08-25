@@ -3,8 +3,10 @@
 ## Status
 
 - filled: yes
-- source: manual (user-authored specification, pasted in full)
-- updated: 2026-08-22
+- source: manual (user-authored specification, pasted in full); PASTOR framework and
+  closing-line craft sections added 2026-08-25 from user-supplied URLs (Justin Welsh, LinkedIn
+  Top Content)
+- updated: 2026-08-25
 
 This is the content **strategy, structure, and process** layer. `voice-profile.md` is the
 **tone/fingerprint** layer (sentence rhythm, banned words, who you are). Read both. Where the
@@ -134,6 +136,34 @@ existing six storytelling frameworks in `linkedin-capital-markets-engine`'s `for
   not an unrealistic financial/career/business promise.
 - **Solution** — deliver the actual insight, earned, not hidden behind artificial suspense.
   Value first.
+
+## PASTOR framework (Justin Welsh / Ray Edwards)
+
+A second persuasion arc, alongside PAIPS, same "use when it fits, not a mandatory template"
+status. PASTOR is originally Ray Edwards' copywriting framework; Justin Welsh teaches a version
+of it for LinkedIn writing. Same rule as "make it more Justin Welsh style" in Iteration mode
+below: use the structure, never his specific wording, examples, or voice.
+
+- **Problem** — name the reader's actual pain or misconception plainly.
+- **Amplify** — make the cost of not addressing it concrete: what it's quietly costing them,
+  what keeps happening if nothing changes. Don't manufacture fear, same limit already on
+  PAIPS' Agitate step.
+- **Story** — a real example, case, or verified data point that makes the problem and its
+  resolution concrete. For this account "story" is never a fabricated personal anecdote (see
+  Non-negotiables below) — a verified fund, market, or behavioural example does the same job.
+- **Transformation** — what changes once the reader understands or applies the insight.
+  Realistic, never a return promise.
+- **Offer** — on a sales page this is the product. For this account it's the actual insight or
+  framework being delivered in the post, never a scheme, a service, or a pitch.
+- **Response** — the original framework's call to action. This account's own CTA rules
+  override this step outright: no forced CTA, use one only when it naturally fits or the user
+  has explicitly asked for a CTA on that specific piece (see CTA rules below).
+
+Functionally close to PAIPS (Problem/Amplify ≈ Problem/Agitate, Offer ≈ Solution), with two
+differences worth keeping it around for: PASTOR asks explicitly for a Story beat that PAIPS
+doesn't require, and naming Offer/Response separately makes it obvious exactly where a generic
+sales framework needs substituting before it fits a compliance-gated distributor account
+rather than a sales page.
 
 ## Hook engine
 
@@ -299,6 +329,27 @@ for more!" / "Like, comment and share." / "DM me 'X' to learn more."
 
 (Matches `voice-profile.md` §4 exactly — no reconciliation needed.)
 
+## Closing-line craft (from LinkedIn's "Crafting Persuasive Conclusions")
+
+A generic, crowd-sourced LinkedIn "Top Content" piece on proposal writing, not a named creator's
+work, so no voice-imitation limit applies here, just a straightforward use/don't-use split
+against this account's harder rules.
+
+**What transfers:** a strong closing line restates the specific, concrete thing the post just
+established, never a vague "hope this was useful," and prefers a quantified claim over an
+adjective. That's already this file's §4, "specificity creates trust" — this source just
+confirms it rather than adding anything new.
+
+**What does not transfer, flagged explicitly rather than quietly dropped:**
+- Its advice to use confidence phrases like "proven results" or "industry-leading solutions" —
+  this is exactly the corporate-buzzword, advertisement-like language `voice-profile.md` §8
+  bans. For a SEBI-regulated distributor, language implying certainty of outcome is a compliance
+  problem, not just a style one. Do not use it here regardless of how the source frames it.
+- Its "always end with a clear call to action" rule — overridden outright by this account's own
+  CTA rules directly below, same override already applied to PASTOR's Response step above.
+- Its advice on visual aids and charts strengthening a conclusion applies to the carousel
+  companion, not the text post itself.
+
 ## Output modes
 
 When given a topic, first decide the format: personal story, contrarian insight, educational
@@ -415,3 +466,13 @@ already resolved, everything else is either identical or additive:
 - **Output packaging**: this file's POST / WHY IT WORKS / ALTERNATIVE HOOKS format ships
   alongside — not instead of — the carousel, fact-check table, and posting notes that
   `linkedin-capital-markets-engine` already produces for research-heavy finance content.
+- **PASTOR framework** (added 2026-08-25, from Justin Welsh's "A 6-Step Framework for
+  Persuasive Writing," itself Ray Edwards' original PASTOR method): a third persuasion arc
+  alongside PAIPS and the six storytelling frameworks. No conflict, same "use when it fits"
+  status as PAIPS, and its Response step is explicitly overridden by this file's own CTA rules
+  rather than left to quietly contradict them.
+- **Closing-line craft** (added 2026-08-25, from a generic LinkedIn "Top Content" piece): mostly
+  reconfirms this file's existing specificity rule. Its "confidence phrase" vocabulary
+  ("proven results," "industry-leading") and its forced-CTA rule are both explicitly rejected,
+  not merged in, the first for compliance reasons, the second because it's the same tension
+  already flagged against `formula.md`'s signature close.
