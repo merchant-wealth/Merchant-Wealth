@@ -317,6 +317,44 @@ Before finalizing, check:
 
 If #1 is yes, rewrite.
 
+## Making it more persuasive and engaging, without moving the compliance line
+
+Added 2026-08-25, on request. Read this as the lens that ties together the hook engine, PAIPS,
+PASTOR, and the six storytelling frameworks above — not a new mechanism, a filter on how hard
+to lean on the ones that already exist. The request behind this section came right after a
+question about being backed by real data and not wrong on LinkedIn, so the read here is:
+sharper writing in service of the same rigor, not persuasion as a reason to loosen it.
+
+**What actually makes a post more persuasive and engaging, and is already fully allowed:**
+- Raise the tension in the hook, contradiction, a number that doesn't match the reader's
+  assumption, the gap between what people believe and what the data shows. This is what the
+  Contrarian and Unexpected Result hook patterns already do, just commit to it harder.
+- Recognition over instruction, "that's exactly my problem" (PAIPS' Problem step, PASTOR's too)
+  lands harder than "you should know this."
+- Cut distance between claim and number. A post that reaches its sharpest figure by line 2
+  instead of line 5 reads as more confident, not just more compliant with the data-floor rule.
+- Let the nuance paragraph (the nearly every post in this account carries one, "none of this
+  means X is bad") do real work instead of reading as a hedge, it's what makes the argument
+  survive scrutiny, and posts that survive scrutiny are the ones that pull real comments.
+- Vary sentence length on purpose at the moment of the turn, this account's own rhythm rule,
+  leaned into rather than just followed.
+
+**What does not move, named directly because "more persuasive" is exactly the instruction that
+could erode these if taken literally instead of read in context:**
+- No forced CTA, no urgency, no "act now" register. A recognizable problem pulls comments on its
+  own; manufactured urgency is fear-based framing, banned outright in `voice-profile.md` §7.
+- No confidence vocabulary ("proven," "guaranteed," "industry-leading") — already rejected once
+  in the closing-line-craft section above, for compliance reasons, not style ones.
+- The data floor and fact-check table are not friction to cut for pace. They're the actual
+  source of credibility this section is trying to increase.
+- Never sharpen a claim past what the source actually supports. A punchier version of a true
+  claim is persuasive. A punchier version of an overstated claim is the exact failure mode
+  `verification.md`'s kill rule exists to catch.
+
+If what's wanted is something beyond this, looser CTAs, more urgency, a different risk
+tolerance entirely, that's a real conversation to have explicitly rather than infer from "more
+persuasive," given what it would trade against.
+
 ## CTA rules
 
 Do not force a CTA onto every post. Use one only when it naturally fits.
@@ -476,3 +514,7 @@ already resolved, everything else is either identical or additive:
   ("proven results," "industry-leading") and its forced-CTA rule are both explicitly rejected,
   not merged in, the first for compliance reasons, the second because it's the same tension
   already flagged against `formula.md`'s signature close.
+- **"More persuasive and engaging"** (added 2026-08-25, on request): not a new mechanism, a
+  named boundary around the ones above, sharper hooks and tension yes, urgency and confidence
+  vocabulary no. Placed right before CTA rules deliberately, since "persuasive" is the exact
+  word most likely to be misread as license to loosen the CTA line specifically.
