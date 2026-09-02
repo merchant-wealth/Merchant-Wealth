@@ -259,6 +259,92 @@ PASSIVE_TARGETS = [
 
 ---
 
+## Additional patterns from github.com/blader/humanizer (added 2026-09-02)
+
+On request, cross-checked blader/humanizer's 35-pattern list (also built on Wikipedia's "Signs
+of AI writing," same root source this file already cites) against everything above. Roughly
+two-thirds of it duplicates or is exceeded by what V2 already does — this file already covers
+forensic-tier model leakage (oaicite tokens, cutoff disclaimers) that blader's list doesn't
+mention at all, and already tiers em dashes / rule-of-three / passive voice with real defenses
+rather than flat-banning them. What follows is only the genuinely new material, sorted into
+where it actually belongs, with the false-positive-prone patterns flagged rather than silently
+added — same standard as every other external source folded into this account's skills.
+
+### New STRICT additions
+
+```python
+STRICT_VOCAB_REPLACE_V2_1 = {
+    # "avoiding is/are" — blader pattern 8
+    "serves as": "is",
+    "boasts": "has",
+    # sales language with no legitimate use in finance writing — unlike "vibrant"
+    # (Toni Morrison) or "robust" (epidemiology), "nestled" and "stunning" have no
+    # register where this account would need them, so strict rather than aesthetic
+    "nestled": "located",
+    "stunning": "significant",
+}
+
+# blader pattern 32: formulaic-profundity template ("X is the language of Y")
+STRICT_PHRASES_V2_1 = [
+    (r"(?i)\b\w+ is the language of \w+\b", "[rewrite as a direct claim]"),
+]
+
+# blader pattern 3: shallow -ing tack-on that fakes depth without adding it
+# ("The fund cut fees, highlighting its focus on cost." -> say what the focus
+# actually produced, or cut the clause)
+SHALLOW_ING_TACKON = r"(?i),\s*(highlighting|reflecting|underscoring|illustrating|emphasizing)\s+(?:the|a|an|its|his|her|their)\b"
+```
+
+### New AESTHETIC addition
+
+```python
+# blader pattern 26: hyphenated compound-modifier overuse.
+# Flagged aesthetic, not strict, and likely not worth enabling for this account at all --
+# financial English runs on legitimate compound modifiers ("risk-adjusted", "money-market-heavy",
+# "short-term", "debt-heavy") at a much higher base rate than general business writing, so this
+# rule will false-positive constantly on ordinary, correct copy. Leave off unless a specific
+# draft is visibly hyphen-happy in a way that isn't domain vocabulary.
+HYPHEN_PAIR_OVERUSE = r"(?:\w+-\w+){3,}"  # 3+ hyphenated pairs in one sentence
+```
+
+### Semantic checks (no clean regex — judge on read-through)
+
+blader's list, and this file's own conventions (see the negative-parallelism block above),
+already accept that some patterns need human judgment rather than a pattern match. Three from
+blader's list belong here:
+
+- **Name-dropping without context** (blader #2) — a credential, publication, or follower count
+  cited to signal importance rather than because it does argumentative work. Ask: does removing
+  this number change whether the claim is believable? If not, cut it.
+- **Repeated-opener / synonym cycling** (blader #11) — renaming the same subject three different
+  ways in one post ("the scheme... the vehicle... the instrument...") instead of just reusing
+  its name. Distinct from the burstiness check below, which looks at sentence *length*, not
+  subject naming.
+- **Answering unraised objections / rejecting fake alternatives** (blader #34, #35) — a post that
+  argues against a strawman nobody would actually hold ("some might think mutual funds are a
+  scam, but..."). Cut the strawman, state the real claim directly.
+
+### Explicitly not adding
+
+- **False X-to-Y range claims** (blader #12) — flags "from A to B" constructions that imply a
+  progression between unrelated things. Not usable as a regex here: "from 12.5% to 20%" and
+  "from Section 112A to Section 198" are exactly this account's own legitimate content, not an
+  AI tell. This one needs full semantic judgment on whether the two ends are actually connected,
+  which is already what the verification gate in `linkedin-capital-markets-engine` checks for
+  (the coherence check) — treat it as covered there, not duplicated here.
+- **Overly agreeable tone praising before answering** (blader #22) — already covered, more
+  specifically, by the "Comment-reply scrub" section below (forbidden replies: "Great point!",
+  "Thanks!", "100%"). Same failure mode, already named for this account's actual use case.
+- **Too many stacked qualifiers** (blader #24) — already listed under audit mode's Structural
+  tells in `references/audit-ai-tells.md` ("Hedging stacks: perhaps, might, could potentially,
+  it seems"). Not previously mirrored into this rewrite-mode file; the fix is cross-referencing,
+  not adding a second version of the same rule.
+- **Forced punchlines** (blader #31) — not a new pattern so much as a guardrail on Pass 2 below,
+  which deliberately asks for fragments to build burstiness. Read as: add fragments for texture,
+  don't turn every sentence into one. Noted inline on Pass 2 rather than as a standalone rule.
+
+---
+
 ## Pass 2 — Burstiness enforcement (all tiers)
 
 ```python
@@ -275,6 +361,11 @@ def enforce_burstiness(text: str) -> str:
 
     return " ".join(sentences)
 ```
+
+**Guardrail (from github.com/blader/humanizer #31, "forced punchlines"):** this pass adds
+fragments for texture, it does not turn every sentence into one. A fragment every 150-200 words
+reads as a human's deliberate emphasis; a fragment after every sentence reads as its own
+tell, arguably a worse one than the uniform-length problem this pass exists to fix.
 
 ## Cliché opener / closer detection (strict tier)
 

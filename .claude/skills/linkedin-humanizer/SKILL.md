@@ -17,6 +17,18 @@ The previous version applied every rule equally. We learned that some rules catc
 
 See `sub-skills/rules-explainer.md` for per-rule justification, defenses, and citations.
 
+**V2.1 (2026-09-02):** cross-checked against github.com/blader/humanizer, a separate 35-pattern
+humanizer skill built on the same Wikipedia "Signs of AI writing" root source. About two-thirds
+of it duplicated or was already exceeded by V2 (this skill already catches forensic-tier model
+leakage — oaicite tokens, cutoff disclaimers — that blader's list doesn't cover at all). Folded
+in the genuinely new material: a few strict-tier vocab/phrase additions, one aesthetic-tier
+pattern flagged as likely not worth enabling for finance writing specifically, three checks left
+as semantic/human judgment rather than forced into a bad regex, and one pattern (false
+"from A to B" range claims) explicitly rejected as a rule here because this account's own
+legitimate content — "from 12.5% to 20%", "Section 112A to Section 198" — is exactly the shape
+it would flag. Full breakdown in `references/scrub-rules.md`'s "Additional patterns" section and
+mirrored into `references/audit-ai-tells.md` for audit-mode parity.
+
 ## When to use
 
 - Before publishing any AI-drafted post or comment (rewrite mode)

@@ -33,6 +33,11 @@ Delete every instance. These are high-probability AI markers:
 
 **Adjectives:** robust, seamless, holistic, nuanced
 
+**Added 2026-09-02, from github.com/blader/humanizer** (see
+`scrub-rules.md`'s "Additional patterns" section for the full review): "serves as" → is,
+"boasts" → has (avoiding a plain is/are), plus "nestled" and "stunning" — sales-listing language
+with no legitimate register in finance writing, so strict rather than aesthetic here.
+
 ## Phrase blacklist
 
 - "It's not just X, it's Y" (inflated parallel construction)
@@ -45,6 +50,8 @@ Delete every instance. These are high-probability AI markers:
 - "When it comes to"
 - "In the age of AI"
 - "Paradigm shift"
+- "[Anything] is the language of [anything]" — formulaic pseudo-profundity, added 2026-09-02
+  from github.com/blader/humanizer
 
 ## Opening-line tells
 
@@ -117,6 +124,12 @@ AI_PATTERNS = {
     # Generic closing-question CTA: matches "What do you think?" / "What are your thoughts?" / "Thoughts?" / "Your take?" etc.
     "closer_filler": r"(?i)(what (do|are) you (think|your? thought)|what(?:'s| is) your (take|thoughts?)|thoughts\?|agree or disagree\?|let me know in the comments|tag someone)",
     "inflated_symbolism": r"(?i)not just \w+, it'?s \w+",
+    # Added 2026-09-02 from github.com/blader/humanizer -- see scrub-rules.md's
+    # "Additional patterns" section for which of its 35 patterns these cover and why
+    # the rest were skipped or left to semantic/human review.
+    "vocab_v2_1": r"(?i)\b(serves as|boasts|nestled|stunning)\b",
+    "formulaic_profundity": r"(?i)\b\w+ is the language of \w+\b",
+    "shallow_ing_tackon": r"(?i),\s*(highlighting|reflecting|underscoring|illustrating|emphasizing)\s+(?:the|a|an|its|his|her|their)\b",
 }
 
 # Compile-time sanity: catches inflected and conjugated forms.
@@ -125,4 +138,7 @@ assert re.search(AI_PATTERNS["vocab_verbs"], "We fostered alignment.")
 assert re.search(AI_PATTERNS["vocab_verbs"], "We unlocked 47% gains.")
 assert re.search(AI_PATTERNS["closer_filler"], "What are your thoughts?")
 assert re.search(AI_PATTERNS["closer_filler"], "What's your take?")
+assert re.search(AI_PATTERNS["vocab_v2_1"], "The fund boasts a low expense ratio.")
+assert re.search(AI_PATTERNS["formulaic_profundity"], "Risk is the language of markets.")
+assert re.search(AI_PATTERNS["shallow_ing_tackon"], "The fund cut fees, highlighting its focus on cost.")
 ```
