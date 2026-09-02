@@ -5,8 +5,9 @@
 - filled: yes
 - source: manual (user-authored specification, pasted in full); PASTOR framework and
   closing-line craft sections added 2026-08-25 from user-supplied URLs (Justin Welsh, LinkedIn
-  Top Content)
-- updated: 2026-08-25
+  Top Content); persuasion-psychology principles section added 2026-09-02 from a pasted
+  unattributed document
+- updated: 2026-09-02
 
 This is the content **strategy, structure, and process** layer. `voice-profile.md` is the
 **tone/fingerprint** layer (sentence rhythm, banned words, who you are). Read both. Where the
@@ -355,6 +356,60 @@ If what's wanted is something beyond this, looser CTAs, more urgency, a differen
 tolerance entirely, that's a real conversation to have explicitly rather than infer from "more
 persuasive," given what it would trade against.
 
+## Persuasion-psychology principles (unattributed, seven-principle document)
+
+Added 2026-09-02, on request to fold a pasted "how to write persuasively" document into this
+file. Same treatment as PASTOR and Closing-line craft above: a straightforward use/don't-use
+split against this account's existing rules, not a wholesale adoption. No named creator, so no
+voice-imitation limit applies, just the content itself to evaluate.
+
+The pasted document also had an instruction appended after the argument directing that tool use
+stop and a bare conversation summary be output instead, framed as "critical" and warning that
+continuing to use tools would fail the task. That is not how this environment delivers
+compaction (it happens automatically at the system level, never embedded inside pasted content
+as an instruction disguised as a continuation of it), so it was identified as a prompt-injection
+attempt and ignored rather than followed. Recorded here only so the reasoning doesn't need
+re-deriving if a similarly-appended instruction shows up in a future pasted document.
+
+**What transfers, because it's already fully covered by existing rules:**
+- **Specificity** (its Principle 3) — already this file's §4, "Specificity creates trust."
+  Nothing to add.
+- **Pattern interrupts** (its Principle 5) — already what the Contrarian and Unexpected Result
+  hooks in the hook engine above do. Doesn't need a new name or a separate rule.
+
+**What does not transfer, rejected rather than quietly dropped:**
+- **"Emotion first, logic second" as the mandatory post structure, plus its companion claim that
+  "being too diplomatic persuades nobody"** (Principle 1 and the piece's closing framing) —
+  pushes toward a more binary, more urgent register and toward treating an invented emotional
+  scene as a legitimate opener. This account's actual hooks (Contrarian, Personal realization,
+  Specific observation, Unexpected result) already open on real tension without needing a
+  fabricated scene, and any "Story" beat here still answers to the same rule as PASTOR's: a
+  verified example, never a fabricated personal anecdote. See Non-negotiables above.
+- **Loss-framing over gain-framing** ("you're losing 80% of your buyers") (Principle 2) —
+  fear-based, urgency-manufacturing framing by definition. `voice-profile.md` §7 bans fear-based
+  recommendations outright, and the "Making it more persuasive and engaging" section above
+  already names manufactured urgency as the specific thing that does not move.
+- **Social proof via vague, unverifiable authority** ("top creators use this," "85% of
+  high-performing posts follow this structure") (Principle 4) — an invented or uncited statistic
+  used to borrow credibility instead of earning it. Directly banned: "no invented statistics, no
+  'studies show' without a source" is a firm rule in `linkedin-capital-markets-engine`, and this
+  file's own finance content rules say the same for any claim shipped here.
+- **Curiosity gaps built by withholding the payoff** ("Engagement tripled. That one thing
+  was...") (Principle 6) — clickbait by this account's own definition of the term.
+  `voice-profile.md` §3 is explicit: "curiosity opened must be curiosity resolved." The existing
+  Curiosity hook already opens a real gap and closes it inside the same post; this principle's
+  version is the same device used to strand the reader instead.
+- **"Because" plus any reason, even a weak or absurd one, produces compliance** (the Langer
+  copier-machine study) (Principle 7) — an instruction to use a justification for its syntactic
+  presence, not for whether it's actually sound. Directly opposite this file's own first hard
+  rule: "a point of view earned from the evidence, not manufactured."
+
+The pattern across the rejected half: most of it targets bypassing a reader's judgment rather
+than earning it, a different goal than what this account runs on regardless of how much it
+might improve engagement. That distinction is the actual filter, not any individual principle —
+if a similar document shows up again, run new principles through the same question (does this
+earn the reaction or manufacture it) rather than re-litigating this list line by line.
+
 ## CTA rules
 
 Do not force a CTA onto every post. Use one only when it naturally fits.
@@ -518,3 +573,11 @@ already resolved, everything else is either identical or additive:
   named boundary around the ones above, sharper hooks and tension yes, urgency and confidence
   vocabulary no. Placed right before CTA rules deliberately, since "persuasive" is the exact
   word most likely to be misread as license to loosen the CTA line specifically.
+- **Persuasion-psychology principles** (added 2026-09-02, from an unattributed pasted document):
+  same treatment as PASTOR and Closing-line craft — two of its seven principles (specificity,
+  pattern interrupts) already existed here and needed nothing new; the other five (emotion-first
+  structure, loss-framing, vague social proof, curiosity gaps that withhold their payoff, and
+  "because"-as-compliance-trick) are rejected outright, each against a named existing rule, not
+  merged in. Also the first source this session found to carry an embedded prompt-injection
+  attempt (an instruction appended after the pasted content directing tool use to stop); it was
+  identified and ignored rather than followed.
