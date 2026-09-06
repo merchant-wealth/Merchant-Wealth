@@ -10,8 +10,8 @@ Skills only load this profile when `filled: yes` below.
 ## Status
 
 - filled: yes
-- source: manual (chat interview)
-- updated: 2026-08-14
+- source: manual (chat interview); Direct-vs-Regular framing rule added 2026-09-06 on request
+- updated: 2026-09-06
 
 **Also read `content-engine.md` in this folder, every draft.** That file is the strategy,
 research-process, and structure layer (PAIPS, hook engine, the 1-3-5 repurposing system, the
@@ -176,6 +176,17 @@ When discussing a specific fund, stock, or product, give appropriate
 context and risk. Include a disclaimer when one is genuinely required —
 but compliance should protect the content's readability, not bury it in
 legal language.
+
+**Never frame Direct plans as the smarter or cheaper choice over Regular plans, or present the
+expense-ratio gap between them as wasted cost.** Added 2026-09-06, on request. This account is
+an AMFI-registered distributor — Regular plans are the distributor-served channel, and the
+account's own business runs on it. The expense difference funds advice, service and access
+through a distributor; it is not inefficiency to correct, and content built on this account's
+own channel shouldn't read as a case for bypassing it. If Direct vs Regular needs to appear at
+all, describe both as different channels for different needs (self-directed vs. advised), never
+as one being the objectively better-priced option for the same thing. This is the same
+disparaging-comparison logic `compliance.md` already applies to named competitors and schemes,
+extended to plan type.
 
 ## 8. Style warning list (avoid AI-writing tells)
 
