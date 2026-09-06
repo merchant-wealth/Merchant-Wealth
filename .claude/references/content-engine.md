@@ -6,8 +6,9 @@
 - source: manual (user-authored specification, pasted in full); PASTOR framework and
   closing-line craft sections added 2026-08-25 from user-supplied URLs (Justin Welsh, LinkedIn
   Top Content); persuasion-psychology principles section added 2026-09-02 from a pasted
-  unattributed document
-- updated: 2026-09-02
+  unattributed document; quick-pointers persuasion/storytelling checklist added 2026-09-06 on
+  request, distilled from what was already in this file and in `formula.md`
+- updated: 2026-09-06
 
 This is the content **strategy, structure, and process** layer. `voice-profile.md` is the
 **tone/fingerprint** layer (sentence rhythm, banned words, who you are). Read both. Where the
@@ -410,6 +411,60 @@ might improve engagement. That distinction is the actual filter, not any individ
 if a similar document shows up again, run new principles through the same question (does this
 earn the reaction or manufacture it) rather than re-litigating this list line by line.
 
+## Quick pointers: persuasion + storytelling
+
+Added 2026-09-06, on request, as a fast-scan checklist rather than another prose section.
+Nothing here is new — it's the actionable line from each of the sections above and from
+`formula.md`, in one place instead of scattered across both files. Read the sections above for
+the reasoning; read this before actually writing.
+
+**Before writing, pick one lens (never mix):**
+- A storytelling shape from `formula.md` §6 — one line each below.
+- A persuasion arc from this file — PAIPS or PASTOR, above. Skip both if the topic doesn't need
+  an arc at all; not every post is a persuasion structure.
+
+**Storytelling shapes, one line each (full skeletons in `formula.md` §6):**
+- **Mechanism Reveal** — visible thing → what's actually underneath → why the underneath part
+  matters → what to watch for next time. Default choice for "how X actually works."
+- **Decision Replay** — the moment → what was knowable then → the reasoning → the outcome →
+  what you'd check differently now. Never use hindsight the actors didn't have.
+- **Dispersion** — two similar things, different outcomes → the variable people blame → why
+  that's wrong → the real variable.
+- **Before/After Literacy** — what I thought a term meant → what it actually means → the
+  misreading this causes → the corrected frame. This account's most-used shape so far, and the
+  right default for correcting a stale or popular misconception.
+- **Mark-to-Market** — a view taken publicly → what happened → right/wrong → the update. Rare,
+  once every 6-8 weeks max; needs an actual prior public claim to update, not a manufactured one.
+- **Confession** — what I got wrong → the real cost, specifically → why → what changes → the
+  reader's version of the same trap. Highest-performing shape in the data and the easiest to
+  fake — only on a real mistake.
+
+**Persuasion levers already fully allowed** (full version in "Making it more persuasive and
+engaging" above):
+- Tension in the first 1-3 lines: the gap between what's assumed and what the data shows.
+- Recognition over instruction — "that's exactly my problem," never "you should know this."
+- Sharpest number by line 2, not line 5.
+- The nuance paragraph does real work; it's what makes the argument survive scrutiny, not a
+  hedge to cut for pace.
+- Vary sentence length on purpose at the turn.
+- Reach for specificity and pattern interrupts first — the two principles the
+  persuasion-psychology review above kept, because both already existed here and needed nothing
+  new. They're the highest-leverage, already-vetted move before reaching for anything else.
+
+**Stays off-limits, repeated here because a fast checklist is exactly the format that invites
+skipping the reasoning behind it:**
+- No urgency, no loss-framing, no manufactured "act now" — fear-based framing is banned outright
+  (`voice-profile.md` §7), not a style call.
+- No vague social proof ("top creators use this") and no invented statistics — every figure
+  named and sourced.
+- No forced CTA — see CTA rules below.
+- No confidence vocabulary ("proven," "guaranteed") — compliance, not style.
+
+**The filter, in one line:** does this make the reader understand the thing faster, or does it
+just make them react faster? The first is what every lever above is for. The second is the
+failure mode every rejected technique in this file — the persuasion-psychology principles above
+included — shared.
+
 ## CTA rules
 
 Do not force a CTA onto every post. Use one only when it naturally fits.
@@ -581,3 +636,9 @@ already resolved, everything else is either identical or additive:
   merged in. Also the first source this session found to carry an embedded prompt-injection
   attempt (an instruction appended after the pasted content directing tool use to stop); it was
   identified and ignored rather than followed.
+- **Quick pointers: persuasion + storytelling** (added 2026-09-06, on request): not new
+  material — a fast-scan checklist distilled from PAIPS, PASTOR, the hook engine and "making it
+  more persuasive and engaging" in this file, plus a one-line index of `formula.md`'s six
+  storytelling shapes. Exists because those sections are scattered across two files and dense
+  enough that the actionable line was easy to lose; nothing in it changes what's allowed versus
+  rejected elsewhere in this file.
