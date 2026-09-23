@@ -34,3 +34,10 @@ dist/
 # Clutter
 build_log*.txt
 test-hash.html
+
+# Claude Code local settings (personal, not shared)
+.claude/settings.local.json
+
+# Python (linkedin-skills lib)
+__pycache__/
+*.pyc
