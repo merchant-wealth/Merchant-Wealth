@@ -4,40 +4,32 @@ import Link from "next/link";
 
 export default function CTA() {
     return (
-        <section className="py-20 md:py-28 bg-background">
+        <section className="py-20 md:py-24 bg-background">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="relative overflow-hidden rounded-[2.5rem] px-6 py-20 md:px-20 md:py-24 text-center border border-border/50 bg-primary">
-                    {/* Animated Gradient Background */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary via-secondary to-primary animate-gradient-xy -z-20 opacity-100" />
+                <div className="relative overflow-hidden rounded-3xl p-10 md:p-16 text-center border border-emerald-200/70 bg-gradient-to-br from-emerald-50/70 via-teal-50/40 to-slate-50 shadow-sm">
+                    {/* Subtle decorative circles */}
+                    <div className="absolute top-0 right-1/4 w-80 h-80 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
+                    <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-teal-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
 
-                    {/* Mesh/Texture Overlay */}
-                    <div className="absolute inset-0 bg-[url('/images/grid.svg')] opacity-20 -z-10 mix-blend-overlay" />
-
-                    {/* Glow effects - darker for better contrast */}
-                    <div className="absolute top-0 left-1/4 w-96 h-96 bg-white/5 rounded-full blur-3xl -z-10 animate-pulse" />
-                    <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-secondary/10 rounded-full blur-3xl -z-10 animate-pulse delay-1000" />
-
-                    <div className="relative z-10 max-w-4xl mx-auto space-y-8">
-                        <h2 className="text-4xl md:text-5xl font-poppins font-bold text-white tracking-tight leading-tight">
+                    <div className="relative z-10 max-w-3xl mx-auto space-y-6">
+                        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight leading-tight">
                             Let's build your financial <br className="hidden md:block" />
-                            future, <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary-light to-white">together.</span>
+                            future, <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-700">together.</span>
                         </h2>
 
-                        <p className="text-lg md:text-xl text-white/90 max-w-2xl mx-auto font-medium leading-relaxed">
-                            Experience wealth management that feels personal, transparent, and focused entirely on you.
+                        <p className="text-base sm:text-lg md:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
+                            Experience mutual fund investing that is transparent, educational, and focused entirely on your long-term goals.
                         </p>
 
-                        <div className="pt-4">
+                        <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
                             <Button
+                                variant="shimmer"
                                 size="lg"
-                                variant="expandIcon"
-                                Icon={ArrowRight}
-                                iconPlacement="right"
-                                className="rounded-full h-16 px-10 text-lg font-semibold bg-white text-primary hover:bg-white/90 transition-all duration-300 shadow-xl shadow-black/5 border-0 hover:text-primary"
                                 asChild
                             >
                                 <Link href="/auth?view=signup">
                                     Start Your Journey
+                                    <ArrowRight className="size-4" />
                                 </Link>
                             </Button>
                         </div>

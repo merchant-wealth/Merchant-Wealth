@@ -12,7 +12,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { RefreshCw, Image as ImageIcon, ArrowLeft, Save, Sparkles, Upload } from 'lucide-react';
 import RichTextEditor from '@/components/ui/rich-text-editor';
 import { useRouter } from 'next/navigation';
-import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import AIBlogWriter from './AIBlogWriter';
 
 interface Blog {

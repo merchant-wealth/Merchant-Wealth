@@ -7,7 +7,7 @@ import {
     AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
-import { HelpCircle, Plus, Minus } from "lucide-react";
+import { HelpCircle } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -17,15 +17,15 @@ export default function FAQ() {
     const faqs = [
         {
             question: "What is the minimum investment amount required?",
-            answer: "We offer investment solutions for various budget levels. While some mutual funds allow SIPs starting as low as ₹500, our personalized portfolio management services typically start with a higher threshold. Contact us to discuss the best option for you."
+            answer: "Mutual funds cater to every investor size. Systematic Investment Plans (SIPs) can start with as little as ₹500 per month, while lump sum investments typically start from ₹1,000 to ₹5,000 depending on the AMC scheme guidelines. We help you design a disciplined plan tailored to your monthly savings capacity."
         },
         {
-            question: "Do you charge a fee for initial consultation?",
-            answer: "No, our initial consultation is completely complimentary. We believe in understanding your financial goals before discussing any engagement. This allows us to assess how we can best add value to your wealth creation journey."
+            question: "Do you charge any consultation or advisory fees?",
+            answer: "No, we do not charge any upfront, transaction, or advisory fees from investors. As an AMFI-Registered Mutual Fund Distributor (ARN-347114), our financial education, risk profiling, and onboarding assistance are completely complimentary. We receive regulated trail commissions directly from Asset Management Companies (AMCs) for Regular Plans as per SEBI guidelines."
         },
         {
-            question: "How do you select mutual funds for my portfolio?",
-            answer: "Our selection process is rigorous and data-driven. We analyze funds based on historical performance, risk-adjusted returns (Sharpe ratio, Alpha), fund manager track record, and expense ratios. We also ensure your portfolio is diversified across asset classes to minimize risk."
+            question: "How are mutual fund schemes evaluated and compared?",
+            answer: "We use a rigorous, data-driven framework to evaluate schemes across categories. We examine risk-adjusted metrics (Sharpe ratio, Standard Deviation, Alpha), fund manager consistency across market cycles, portfolio overlap, and expense ratios (TER) to help you understand suitable scheme allocations."
         },
         {
             question: "Can I track my portfolio online?",
@@ -33,7 +33,7 @@ export default function FAQ() {
         },
         {
             question: "Are my investments safe with Merchant Wealth?",
-            answer: "We are an AMFI-registered Mutual Fund Distributor. Your investments are held directly with the respective Asset Management Companies (AMCs) or in your Demat account. We act as your advisor and facilitator; we do not handle your funds directly."
+            answer: "Yes, completely safe. Merchant Wealth is an AMFI-registered Mutual Fund Distributor (ARN-347114). We never touch, hold, or pool your money. All investments are transacted directly with SEBI-regulated Asset Management Companies (AMCs) or exchange clearing platforms. Your units are registered directly in your own folio with RTAs (CAMS / KFintech) or in your Demat account, ensuring 100% legal ownership remains with you."
         }
     ];
 
@@ -81,11 +81,6 @@ export default function FAQ() {
                                     <span className={cn("flex-1 mr-4 transition-colors", isOpen ? "text-primary" : "text-foreground")}>
                                         {faq.question}
                                     </span>
-                                    {/* Custom Icon Logic could act here if we disabled default, but shadcn default chevron is usually fine. 
-                      Let's stick to the default chevron behavior but maybe style it better via class override if needed.
-                      Or we can hide the default one (usually via CSS in AccordionTrigger) and add our own.
-                      For now, the default styling via className on AccordionTrigger is usually sufficient for rotation. 
-                  */}
                                 </AccordionTrigger>
                                 <AccordionContent className="text-muted-foreground pb-6 text-base leading-relaxed">
                                     <div className="pt-2 border-t border-dashed border-border/50">

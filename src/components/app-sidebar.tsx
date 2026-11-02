@@ -1,25 +1,29 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
+import Link from "next/link";
 import {
-    Frame,
-    LifeBuoy,
-    Send,
     LayoutDashboard,
     Target,
-    RefreshCw,
     FileText,
-    TrendingUp,
-    Moon,
-    Sun,
-} from "lucide-react"
+    LifeBuoy,
+    MessageSquare,
+    Users,
+    Mail,
+    Settings2,
+    Sparkles,
+    Globe,
+    Home,
+    Calculator,
+    BookOpen,
+    Command,
+} from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
 
-import Image from "next/image"
-
-import { NavMain } from "@/components/nav-main"
-import { NavProjects } from "@/components/nav-projects"
-import { NavSecondary } from "@/components/nav-secondary"
-import { NavUser } from "@/components/nav-user"
+import { NavMain } from "@/components/nav-main";
+import { NavProjects } from "@/components/nav-projects";
+import { NavSecondary } from "@/components/nav-secondary";
+import { NavUser } from "@/components/nav-user";
 import {
     Sidebar,
     SidebarContent,
@@ -28,13 +32,14 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-    SidebarRail,
-} from "@/components/ui/sidebar"
-import { useAuth } from "@/contexts/AuthContext"
-import { SidebarThemeSwitcher } from "@/components/sidebar-theme-switcher"
+} from "@/components/ui/sidebar";
+import { useAuth } from "@/contexts/AuthContext";
+import { SidebarThemeSwitcher } from "@/components/sidebar-theme-switcher";
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-    const { user } = useAuth();
+function AppSidebarInner({ ...props }: React.ComponentProps<typeof Sidebar>) {
+    const { user, profile, isAdmin } = useAuth();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
     const [mounted, setMounted] = React.useState(false);
 
     React.useEffect(() => {
@@ -42,132 +47,161 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }, []);
 
     if (!mounted) {
-        return <Sidebar collapsible="icon" variant="inset" {...props}><div /></Sidebar>; // Return empty sidebar to maintain layout
+        return (
+            <Sidebar variant="inset" {...props}>
+                <div />
+            </Sidebar>
+        );
     }
 
-    // Dynamic User Data
+    const currentTab = searchParams?.get("tab") || "overview";
+
     const userData = {
-        name: user?.user_metadata?.full_name || "Client",
-        email: user?.email || "client@merchantwealth.com",
-        avatar: user?.user_metadata?.avatar_url || "",
+        name: profile?.full_name || user?.user_metadata?.full_name || (isAdmin ? "Admin Master" : "Client User"),
+        email: user?.email || (isAdmin ? "admin@merchantwealth.in" : "client@merchantwealth.in"),
+        avatar: user?.user_metadata?.avatar_url || "/avatars/shadcn.jpg",
     };
 
-    const data = {
-        user: userData,
-        navMain: [
+    // Navigation items based on role
+    const navMain = isAdmin
+        ? [
             {
-                title: "Dashboard",
+                title: "Dashboard Overview",
+                url: "/admin?tab=overview",
+                icon: LayoutDashboard,
+                isActive: pathname === "/admin" && currentTab === "overview",
+            },
+            {
+                title: "Blog Management",
+                url: "/admin?tab=blogs",
+                icon: FileText,
+                isActive: pathname === "/admin" && currentTab === "blogs",
+            },
+            {
+                title: "Client Goals",
+                url: "/admin?tab=clients",
+                icon: Target,
+                isActive: pathname === "/admin" && currentTab === "clients",
+            },
+            {
+                title: "Inquiries & Messages",
+                url: "/admin?tab=messages",
+                icon: MessageSquare,
+                isActive: pathname === "/admin" && currentTab === "messages",
+            },
+            {
+                title: "User Directory",
+                url: "/admin?tab=users",
+                icon: Users,
+                isActive: pathname === "/admin" && currentTab === "users",
+            },
+            {
+                title: "Newsletter",
+                url: "/admin?tab=newsletter",
+                icon: Mail,
+                isActive: pathname === "/admin" && currentTab === "newsletter",
+            },
+            {
+                title: "System Settings",
+                url: "/admin?tab=settings",
+                icon: Settings2,
+                isActive: pathname === "/admin" && currentTab === "settings",
+            },
+        ]
+        : [
+            {
+                title: "Dashboard Overview",
                 url: "/dashboard",
                 icon: LayoutDashboard,
-                isActive: true,
-                items: [
-                    {
-                        title: "Overview",
-                        url: "/dashboard",
-                    },
-                ],
+                isActive: pathname === "/dashboard",
             },
             {
-                title: "Investments",
-                url: "#",
-                icon: TrendingUp,
-                items: [
-                    {
-                        title: "Portfolio",
-                        url: "#",
-                    },
-                    {
-                        title: "Fund Screener",
-                        url: "/dashboard/funds",
-                    },
-                    {
-                        title: "Goals",
-                        url: "/dashboard", // Currently on dashboard
-                    },
-                ],
-            },
-            {
-                title: "Planning",
-                url: "#",
+                title: "Financial Goals",
+                url: "/dashboard/goals",
                 icon: Target,
-                items: [
-                    {
-                        title: "Risk Profile",
-                        url: "/dashboard",
-                    },
-                    {
-                        title: "Recommendations",
-                        url: "/dashboard",
-                    },
-                ],
+                isActive: pathname === "/dashboard/goals",
             },
             {
-                title: "Reports",
-                url: "#",
+                title: "SIP Calculator",
+                url: "/dashboard/calculator",
+                icon: Calculator,
+                isActive: pathname === "/dashboard/calculator",
+            },
+            {
+                title: "Yearly Reviews",
+                url: "/dashboard/reviews",
                 icon: FileText,
-                items: [
-                    {
-                        title: "Yearly Reviews",
-                        url: "/dashboard",
-                    },
-                ],
+                isActive: pathname === "/dashboard/reviews",
             },
-        ],
-        navSecondary: [
-            {
-                title: "Support",
-                url: "#",
-                icon: LifeBuoy,
-            },
-            {
-                title: "Feedback",
-                url: "#",
-                icon: Send,
-            },
-        ],
-        projects: [
-            {
-                name: "Update Risk Profile",
-                url: "/dashboard",
-                icon: RefreshCw,
-            },
-            {
-                name: "View Reports",
-                url: "/dashboard",
-                icon: Frame,
-            },
-        ],
-    }
+        ];
+
+    const projects = [
+        {
+            name: "Visit Homepage",
+            url: "/",
+            icon: Home,
+            external: false,
+        },
+        {
+            name: "Articles & Insights",
+            url: "/blog",
+            icon: BookOpen,
+            external: false,
+        },
+    ];
+
+    const secondaryItems = [
+        {
+            title: "Help & Support",
+            url: "/contact",
+            icon: LifeBuoy,
+        },
+    ];
 
     return (
-        <Sidebar collapsible="icon" variant="inset" {...props}>
-            <SidebarHeader>
+        <Sidebar variant="inset" {...props}>
+            <SidebarHeader className="p-3 pb-2">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
-                            <a href="#">
-                                <div className="flex aspect-square size-8 items-center justify-center rounded-[10px] bg-white overflow-hidden text-sidebar-primary-foreground relative">
-                                    <Image src="/images/logo.png" alt="Merchant Wealth" fill className="object-contain p-1" />
+                        <SidebarMenuButton size="lg" asChild className="h-14 px-3 hover:bg-sidebar-accent/60 rounded-xl transition-all">
+                            <Link href={isAdmin ? "/admin" : "/dashboard"}>
+                                <div className="flex aspect-square size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                                    <Command className="size-5" />
                                 </div>
-                                <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-                                    <span className="truncate font-medium">Merchant Wealth</span>
-                                    <span className="truncate text-xs">AMFI Regd. Mutual Fund Distributor</span>
+                                <div className="grid flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
+                                    <span className="truncate font-bold text-[15px] tracking-tight">Merchant Wealth</span>
+                                    <span className="truncate text-xs text-muted-foreground font-medium">
+                                        {isAdmin ? "Enterprise Platform" : "Client Portal"}
+                                    </span>
                                 </div>
-                            </a>
+                            </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
-            <SidebarContent>
-                <NavMain items={data.navMain} />
-                <NavProjects projects={data.projects} />
-                <NavSecondary items={data.navSecondary} className="mt-auto" />
+            <SidebarContent className="px-1 gap-3">
+                <NavMain items={navMain} />
+                <NavProjects projects={projects} />
+                <NavSecondary items={secondaryItems} className="mt-auto" />
             </SidebarContent>
-            <SidebarFooter>
+            <SidebarFooter className="p-3 pt-2 gap-2">
                 <SidebarThemeSwitcher />
-                <NavUser user={data.user} />
+                <NavUser user={userData} />
             </SidebarFooter>
-            <SidebarRail />
         </Sidebar>
-    )
+    );
+}
+
+export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
+    return (
+        <React.Suspense
+            fallback={
+                <Sidebar variant="inset" {...props}>
+                    <div />
+                </Sidebar>
+            }
+        >
+            <AppSidebarInner {...props} />
+        </React.Suspense>
+    );
 }

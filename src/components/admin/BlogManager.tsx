@@ -9,7 +9,6 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Plus, Edit, Trash2, Eye } from 'lucide-react';
 import { format } from 'date-fns';
-import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import { useRouter } from 'next/navigation';
 
 interface Blog {
@@ -31,7 +30,6 @@ interface Blog {
 
 const BlogManager = () => {
   const router = useRouter();
-  const { user } = useAdminAuth();
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();

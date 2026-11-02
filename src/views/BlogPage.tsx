@@ -1,18 +1,21 @@
 "use client";
 
-import { useState, useEffect, useDeferredValue } from 'react';
-import { useRouter } from 'next/navigation';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { supabase } from '@/integrations/supabase/client';
-import { format } from 'date-fns';
-import { Search, ArrowRight, TrendingUp, Calendar, User } from 'lucide-react';
-import { SiteHeader } from '@/components/site-header';
-import Footer from '@/components/layout/Footer';
-import CTA from '@/components/sections/CTA';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useState, useEffect, useDeferredValue } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
+import { format } from "date-fns";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { supabase } from "@/integrations/supabase/client";
+import { Search, ArrowRight, TrendingUp, Calendar, User, BookOpen, Sparkles } from "lucide-react";
+import { SiteHeader } from "@/components/site-header";
+import Footer from "@/components/layout/Footer";
+import CTA from "@/components/sections/CTA";
 
 interface Blog {
   id: string;
@@ -31,7 +34,7 @@ const BlogPage = () => {
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [filteredBlogs, setFilteredBlogs] = useState<Blog[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const deferredSearchTerm = useDeferredValue(searchTerm);
 
   useEffect(() => {
@@ -39,12 +42,14 @@ const BlogPage = () => {
   }, []);
 
   useEffect(() => {
-    if (deferredSearchTerm.trim() === '') {
+    if (deferredSearchTerm.trim() === "") {
       setFilteredBlogs(blogs);
     } else {
-      const filtered = blogs.filter(blog =>
-        blog.title.toLowerCase().includes(deferredSearchTerm.toLowerCase()) ||
-        blog.short_description?.toLowerCase().includes(deferredSearchTerm.toLowerCase())
+      const term = deferredSearchTerm.toLowerCase();
+      const filtered = blogs.filter(
+        (blog) =>
+          blog.title.toLowerCase().includes(term) ||
+          blog.short_description?.toLowerCase().includes(term)
       );
       setFilteredBlogs(filtered);
     }
@@ -53,7 +58,7 @@ const BlogPage = () => {
   const fetchPublishedBlogs = async () => {
     try {
       const { data, error } = await supabase
-        .from('blogs')
+        .from("blogs")
         .select(`
           id,
           title,
@@ -65,14 +70,14 @@ const BlogPage = () => {
           published_at,
           author_username
         `)
-        .eq('is_published', true)
-        .order('published_at', { ascending: false });
+        .eq("is_published", true)
+        .order("published_at", { ascending: false });
 
       if (error) throw error;
       setBlogs(data || []);
       setFilteredBlogs(data || []);
     } catch (error) {
-      console.error('Error fetching blogs:', error);
+      console.error("Error fetching blogs:", error);
     } finally {
       setIsLoading(false);
     }
@@ -83,47 +88,47 @@ const BlogPage = () => {
   const allBlogs = filteredBlogs.length > 4 ? filteredBlogs.slice(4) : [];
 
   return (
-    <div className="min-h-screen bg-background font-sans">
+    <div className="min-h-screen bg-background font-sans flex flex-col justify-between">
       <SiteHeader />
 
-      <main>
-
+      <main className="flex-1">
         {/* ═══════════════════════════════════════════════════
-            HERO SECTION — Clean, elegant, light
+            HERO SECTION
         ═══════════════════════════════════════════════════ */}
-        <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
-          {/* Soft background gradient */}
-          <div className="absolute inset-0 bg-gradient-to-b from-primary/[0.03] via-background to-background" />
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-secondary/[0.06] rounded-full blur-[120px]" />
+        <section className="relative pt-32 pb-16 md:pt-40 md:pb-24 overflow-hidden bg-gradient-to-b from-slate-50/70 via-background to-background">
+          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-emerald-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
 
-          <div className="container mx-auto px-6 relative z-10 text-center">
-            <div className="max-w-3xl mx-auto space-y-6">
-              <Badge variant="outline" className="border-secondary/30 bg-secondary/5 text-secondary px-4 py-1.5 uppercase tracking-[0.15em] text-xs font-medium">
-                Merchant Wealth Blog
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <div className="max-w-3xl mx-auto flex flex-col items-center gap-5">
+              <Badge
+                variant="outline"
+                className="gap-1.5 px-3.5 py-1 text-xs font-semibold bg-emerald-50 border-emerald-200 text-emerald-800 shadow-xs"
+              >
+                <BookOpen className="size-3.5 text-emerald-600" />
+                <span>Merchant Wealth Knowledge Hub</span>
               </Badge>
 
-              <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground leading-[1.1]">
-                Insights for{' '}
-                <span className="text-secondary">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-foreground leading-[1.12]">
+                Insights for{" "}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600">
                   Smarter Wealth
                 </span>
               </h1>
 
-              <p className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto leading-relaxed">
-                Expert analysis on global markets, strategic asset allocation, and preserving your legacy.
+              <p className="text-base sm:text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
+                Objective mutual fund analysis, disciplined SIP structuring frameworks, and transparent investor education by Hasan Merchant (AMFI ARN-347114).
               </p>
 
               {/* Search Bar */}
-              <div className="flex items-center max-w-lg mx-auto mt-8 w-full">
-                <div className="relative w-full group">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground h-5 w-5 group-focus-within:text-secondary transition-colors duration-300" />
+              <div className="w-full max-w-md mx-auto pt-2">
+                <div className="relative group">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground size-4 group-focus-within:text-emerald-600 transition-colors" />
                   <Input
-                    id="search-input"
                     type="text"
-                    placeholder="Search articles..."
+                    placeholder="Search articles by title or keyword..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full bg-card rounded-full h-14 pl-12 pr-5 text-base text-foreground placeholder:text-muted-foreground/60 border border-border hover:border-secondary/40 focus-visible:ring-2 focus-visible:ring-secondary/30 focus-visible:border-secondary/50 transition-all duration-300 shadow-sm"
+                    className="w-full bg-card h-11 pl-10 pr-4 text-sm text-foreground rounded-xl border border-border/80 focus-visible:ring-emerald-500/20 focus-visible:border-emerald-600 shadow-xs transition-all"
                   />
                 </div>
               </div>
@@ -132,27 +137,26 @@ const BlogPage = () => {
         </section>
 
         {/* ═══════════════════════════════════════════════════
-            FEATURED + RECENT SECTION
+            FEATURED & RECENT POSTS
         ═══════════════════════════════════════════════════ */}
-        <div className="container mx-auto px-6 pb-20 max-w-[1300px]">
-          {/* Section Header */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-12 border-b border-border/50 pb-6">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 md:pb-24">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-3 mb-10 pb-4 border-b border-border/60">
             <div>
-              <span className="text-xs font-semibold text-secondary tracking-[0.15em] uppercase mb-2 block">
+              <span className="text-xs font-semibold text-emerald-700 tracking-wider uppercase mb-1 block">
                 Latest Thinking
               </span>
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground tracking-tight">
                 Featured Articles
               </h2>
             </div>
             <p className="text-muted-foreground text-sm max-w-xs hidden md:block">
-              Curated insights from our investment committee and research team.
+              Curated perspectives from our AMFI-registered advisory team.
             </p>
           </div>
 
           {isLoading ? (
-            /* ── Loading Skeletons ── */
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            /* Loading Skeletons */
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               <div className="lg:col-span-7">
                 <Skeleton className="aspect-[16/10] w-full rounded-2xl" />
                 <div className="mt-5 space-y-3">
@@ -161,13 +165,13 @@ const BlogPage = () => {
                   <Skeleton className="h-4 w-1/3 rounded-lg" />
                 </div>
               </div>
-              <div className="lg:col-span-5 space-y-6">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="flex gap-4 pb-6 border-b border-border/30 last:border-0">
-                    <Skeleton className="w-32 h-22 rounded-xl shrink-0" />
+              <div className="lg:col-span-5 space-y-4">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="flex gap-4 pb-4 border-b border-border/40 last:border-0">
+                    <Skeleton className="w-28 h-20 rounded-xl shrink-0" />
                     <div className="space-y-2 flex-1">
                       <Skeleton className="h-5 w-full rounded" />
-                      <Skeleton className="h-5 w-4/5 rounded" />
+                      <Skeleton className="h-4 w-4/5 rounded" />
                       <Skeleton className="h-3 w-1/3 rounded" />
                     </div>
                   </div>
@@ -175,241 +179,248 @@ const BlogPage = () => {
               </div>
             </div>
           ) : filteredBlogs.length > 0 ? (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
-
-              {/* ── Featured Card (Left) ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+              
+              {/* Featured Main Card (Left) */}
               {featuredBlog && (
-                <div
-                  className="lg:col-span-7 group cursor-pointer"
+                <Card
+                  className="lg:col-span-7 group cursor-pointer overflow-hidden border-border/80 bg-card hover:border-emerald-500/40 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between"
                   onClick={() => router.push(`/blog/${featuredBlog.slug}`)}
                 >
-                  {/* Image */}
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-muted shadow-sm">
-                    {featuredBlog.thumbnail_url ? (
-                      <Image
-                        src={featuredBlog.thumbnail_url}
-                        alt={featuredBlog.title}
-                        fill
-                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 800px"
-                        priority
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-secondary/5 to-primary/5 flex items-center justify-center">
-                        <TrendingUp className="w-14 h-14 text-muted-foreground/15" />
-                      </div>
-                    )}
-
-                    {/* Badge overlay */}
-                    <div className="absolute top-4 left-4">
-                      <Badge className="bg-secondary text-secondary-foreground hover:bg-secondary/90 border-none px-3 py-1 text-xs font-semibold shadow-md">
-                        Featured
-                      </Badge>
-                    </div>
-                  </div>
-
-                  {/* Text below image */}
-                  <div className="mt-6 space-y-3">
-                    <h3 className="text-2xl md:text-3xl font-bold leading-tight text-foreground group-hover:text-secondary transition-colors duration-300">
-                      {featuredBlog.title}
-                    </h3>
-                    {featuredBlog.short_description && (
-                      <p className="text-muted-foreground text-base leading-relaxed line-clamp-2 max-w-2xl">
-                        {featuredBlog.short_description}
-                      </p>
-                    )}
-                    <div className="flex items-center gap-3 pt-2">
-                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-[10px] font-bold">
-                        MW
-                      </div>
-                      <div className="text-sm">
-                        <span className="font-medium text-foreground">
-                          Hasan Merchant
-                        </span>
-                        <span className="text-muted-foreground mx-2">·</span>
-                        <span className="text-muted-foreground">
-                          {featuredBlog.published_at
-                            ? format(new Date(featuredBlog.published_at), 'MMM d, yyyy')
-                            : ''}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* ── Recent Articles Sidebar (Right) ── */}
-              <div className="lg:col-span-5 flex flex-col">
-                {recentBlogs.map((blog, index) => (
-                  <div
-                    key={blog.id}
-                    className={`group flex gap-4 items-start cursor-pointer py-5 hover:bg-muted/40 px-3 -mx-3 rounded-xl transition-all duration-200 ${index < recentBlogs.length - 1 ? 'border-b border-border/40' : ''
-                      }`}
-                    onClick={() => router.push(`/blog/${blog.slug}`)}
-                  >
-                    {/* Thumbnail */}
-                    <div className="relative w-28 h-20 shrink-0 overflow-hidden rounded-lg bg-muted">
-                      {blog.thumbnail_url ? (
+                  <div>
+                    <div className="relative aspect-[16/10] overflow-hidden bg-muted">
+                      {featuredBlog.thumbnail_url ? (
                         <Image
-                          src={blog.thumbnail_url}
-                          alt={blog.title}
+                          src={featuredBlog.thumbnail_url}
+                          alt={featuredBlog.title}
                           fill
-                          className="object-cover transition-transform duration-500 group-hover:scale-110"
-                          sizes="150px"
+                          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 800px"
+                          priority
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-secondary/5 to-primary/5">
-                          <TrendingUp className="w-5 h-5 text-muted-foreground/20" />
+                        <div className="w-full h-full flex items-center justify-center bg-muted/60">
+                          <TrendingUp className="size-10 text-muted-foreground/30" />
                         </div>
                       )}
-                    </div>
 
-                    {/* Text */}
-                    <div className="flex-1 min-w-0 space-y-1.5">
-                      <h4 className="text-sm font-bold leading-snug text-foreground group-hover:text-secondary transition-colors duration-200 line-clamp-2">
-                        {blog.title}
-                      </h4>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Calendar className="w-3 h-3 shrink-0" />
-                        <span>
-                          {blog.published_at
-                            ? format(new Date(blog.published_at), 'MMM d, yyyy')
-                            : ''}
-                        </span>
+                      <div className="absolute top-3 left-3 z-10">
+                        <Badge className="bg-emerald-600 text-white font-semibold text-xs shadow-sm">
+                          Featured
+                        </Badge>
                       </div>
                     </div>
-                  </div>
-                ))}
 
-                {/* View All Articles link */}
+                    <CardHeader className="p-6 pb-3">
+                      <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground mb-2">
+                        <div className="size-5 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold text-[10px]">
+                          MW
+                        </div>
+                        <span className="text-foreground/80">{featuredBlog.author_username || "Hasan Merchant"}</span>
+                        <span className="text-muted-foreground/30">•</span>
+                        <span className="text-emerald-700 font-medium">AMFI MFD</span>
+                        <span className="text-muted-foreground/30">•</span>
+                        <span>
+                          {featuredBlog.published_at ? format(new Date(featuredBlog.published_at), "MMM d, yyyy") : ""}
+                        </span>
+                      </div>
+
+                      <CardTitle className="text-2xl sm:text-3xl font-bold leading-tight text-foreground group-hover:text-emerald-600 transition-colors">
+                        {featuredBlog.title}
+                      </CardTitle>
+                    </CardHeader>
+
+                    {featuredBlog.short_description && (
+                      <CardContent className="px-6 pb-4">
+                        <p className="text-muted-foreground text-sm sm:text-base leading-relaxed line-clamp-3">
+                          {featuredBlog.short_description}
+                        </p>
+                      </CardContent>
+                    )}
+                  </div>
+
+                  <div className="px-6 pb-6 mt-auto">
+                    <Separator className="mb-4" />
+                    <CardFooter className="p-0 flex items-center justify-between text-sm font-semibold text-foreground group-hover:text-emerald-600 transition-colors">
+                      <span>Read Full Article</span>
+                      <div className="size-8 rounded-md bg-muted/80 group-hover:bg-primary group-hover:text-primary-foreground flex items-center justify-center transition-all duration-200">
+                        <ArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" />
+                      </div>
+                    </CardFooter>
+                  </div>
+                </Card>
+              )}
+
+              {/* Recent Articles Sidebar (Right) */}
+              <div className="lg:col-span-5 flex flex-col justify-between gap-3">
+                <div className="flex flex-col gap-2">
+                  {recentBlogs.map((blog, index) => (
+                    <div
+                      key={blog.id}
+                      className="group flex gap-4 items-start cursor-pointer p-3 rounded-xl border border-transparent hover:border-border/80 hover:bg-muted/40 transition-all duration-200"
+                      onClick={() => router.push(`/blog/${blog.slug}`)}
+                    >
+                      <div className="relative w-28 h-20 shrink-0 overflow-hidden rounded-lg bg-muted">
+                        {blog.thumbnail_url ? (
+                          <Image
+                            src={blog.thumbnail_url}
+                            alt={blog.title}
+                            fill
+                            className="object-cover transition-transform duration-500 group-hover:scale-105"
+                            sizes="120px"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-muted/60">
+                            <TrendingUp className="size-5 text-muted-foreground/30" />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex-1 min-w-0 flex flex-col justify-center gap-1.5">
+                        <h4 className="text-sm font-bold leading-snug text-foreground group-hover:text-emerald-600 transition-colors line-clamp-2">
+                          {blog.title}
+                        </h4>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <Calendar className="size-3 shrink-0" />
+                          <span>
+                            {blog.published_at ? format(new Date(blog.published_at), "MMM d, yyyy") : ""}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
                 {filteredBlogs.length > 4 && (
-                  <div className="pt-4 mt-2">
+                  <div className="pt-2">
                     <Button
-                      variant="outline"
-                      className="w-full h-12 text-sm border-border hover:border-secondary/40 text-foreground hover:text-secondary transition-all duration-200 rounded-xl font-medium"
+                      variant="inverse"
+                      className="w-full gap-2 shadow-xs"
                       onClick={() => {
-                        const el = document.getElementById('all-articles');
-                        el?.scrollIntoView({ behavior: 'smooth' });
+                        const el = document.getElementById("all-articles");
+                        el?.scrollIntoView({ behavior: "smooth" });
                       }}
                     >
-                      View All Articles
-                      <ArrowRight className="ml-2 w-4 h-4" />
+                      <span>Browse All Articles</span>
+                      <ArrowRight className="size-4" />
                     </Button>
                   </div>
                 )}
               </div>
             </div>
           ) : (
-            /* ── Empty State ── */
-            <div className="text-center py-28">
-              <div className="w-16 h-16 mx-auto mb-5 rounded-xl bg-muted flex items-center justify-center">
-                <Search className="w-7 h-7 text-muted-foreground" />
-              </div>
-              <h3 className="text-xl font-semibold text-foreground mb-2">
-                No results found
-              </h3>
-              <p className="text-muted-foreground mb-6 max-w-sm mx-auto text-sm">
-                We couldn't find anything matching "<span className="text-foreground font-medium">{searchTerm}</span>".
-              </p>
-              <Button
-                variant="outline"
-                onClick={() => setSearchTerm('')}
-                className="rounded-full px-6 text-sm"
-              >
-                Clear Search
-              </Button>
-            </div>
+            /* Empty State */
+            <Card className="text-center py-20 border-dashed border-border/80 bg-muted/20">
+              <CardContent className="flex flex-col items-center gap-3">
+                <div className="size-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
+                  <Search className="size-6" />
+                </div>
+                <h3 className="text-lg font-semibold text-foreground">No Results Found</h3>
+                <p className="text-sm text-muted-foreground max-w-sm">
+                  We couldn't find any articles matching "<span className="text-foreground font-medium">{searchTerm}</span>".
+                </p>
+                <Button variant="outline" size="sm" onClick={() => setSearchTerm("")} className="mt-2">
+                  Clear Search
+                </Button>
+              </CardContent>
+            </Card>
           )}
-        </div>
+        </section>
 
         {/* ═══════════════════════════════════════════════════
-            ALL ARTICLES GRID
+            ALL ARTICLES GRID (3 Columns in a Row)
         ═══════════════════════════════════════════════════ */}
         {!isLoading && allBlogs.length > 0 && (
-          <section id="all-articles" className="border-t border-border/40 bg-muted/20">
-            <div className="container mx-auto px-6 py-20 max-w-[1300px]">
-              {/* Section Header */}
-              <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-12">
+          <section id="all-articles" className="border-t border-border/50 bg-slate-50/50 py-16 md:py-24">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-3 mb-10 pb-4 border-b border-border/60">
                 <div>
-                  <span className="text-xs font-semibold text-secondary tracking-[0.15em] uppercase mb-2 block">
-                    Archive
+                  <span className="text-xs font-semibold text-emerald-700 tracking-wider uppercase mb-1 block">
+                    Archive & Library
                   </span>
-                  <h2 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground tracking-tight">
                     All Articles
                   </h2>
                 </div>
                 <p className="text-muted-foreground text-sm max-w-xs hidden md:block">
-                  Browse our complete collection of insights and analysis.
+                  Complete collection of investment insights and educational notes.
                 </p>
               </div>
 
-              {/* Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {/* 3 Columns in a Row */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
                 {allBlogs.map((blog) => (
-                  <article
+                  <Card
                     key={blog.id}
-                    className="group bg-card rounded-2xl overflow-hidden border border-border/50 hover:border-secondary/30 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 cursor-pointer flex flex-col"
+                    className="group flex flex-col justify-between overflow-hidden border-border/80 bg-card hover:border-emerald-500/40 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer"
                     onClick={() => router.push(`/blog/${blog.slug}`)}
                   >
-                    {/* Image */}
-                    <div className="relative aspect-[16/10] overflow-hidden">
-                      {blog.thumbnail_url ? (
-                        <Image
-                          src={blog.thumbnail_url}
-                          alt={blog.title}
-                          fill
-                          className="object-cover transition-transform duration-500 group-hover:scale-105"
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-secondary/5 to-primary/5 flex items-center justify-center">
-                          <TrendingUp className="w-8 h-8 text-muted-foreground/15" />
-                        </div>
-                      )}
-                    </div>
+                    <div>
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+                        {blog.thumbnail_url ? (
+                          <Image
+                            src={blog.thumbnail_url}
+                            alt={blog.title}
+                            fill
+                            className="object-cover transition-transform duration-500 group-hover:scale-105"
+                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-muted/60">
+                            <TrendingUp className="size-8 text-muted-foreground/30" />
+                          </div>
+                        )}
 
-                    {/* Content */}
-                    <div className="p-5 flex flex-col flex-1">
-                      {/* Author */}
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2.5">
-                        <User className="w-3 h-3" />
-                        <span>Hasan Merchant</span>
+                        <div className="absolute top-3 left-3 z-10">
+                          <Badge
+                            variant="secondary"
+                            className="bg-background/90 text-foreground backdrop-blur-md text-[11px] font-medium shadow-xs border border-border/40"
+                          >
+                            <Calendar className="size-3 mr-1 text-muted-foreground" />
+                            {blog.published_at ? format(new Date(blog.published_at), "MMM d, yyyy") : "Recent"}
+                          </Badge>
+                        </div>
                       </div>
 
-                      {/* Title */}
-                      <h3 className="text-base font-bold text-foreground leading-snug mb-2.5 group-hover:text-secondary transition-colors duration-200 line-clamp-2">
-                        {blog.title}
-                      </h3>
+                      <CardHeader className="p-5 pb-3">
+                        <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground mb-1.5">
+                          <div className="size-5 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700">
+                            <User className="size-3" />
+                          </div>
+                          <span className="text-foreground/80">{blog.author_username || "Hasan Merchant"}</span>
+                          <span className="text-muted-foreground/30">•</span>
+                          <span className="text-emerald-700 font-medium">AMFI MFD</span>
+                        </div>
 
-                      {/* Description */}
+                        <CardTitle className="text-lg sm:text-xl font-bold leading-snug text-foreground group-hover:text-emerald-600 transition-colors line-clamp-2">
+                          {blog.title}
+                        </CardTitle>
+                      </CardHeader>
+
                       {blog.short_description && (
-                        <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2 mb-4 flex-1">
-                          {blog.short_description}
-                        </p>
+                        <CardContent className="px-5 pb-4">
+                          <p className="text-muted-foreground text-sm leading-relaxed line-clamp-3">
+                            {blog.short_description}
+                          </p>
+                        </CardContent>
                       )}
-
-                      {/* Footer */}
-                      <div className="pt-3 border-t border-border/30 flex items-center justify-between mt-auto">
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <Calendar className="w-3 h-3" />
-                          <span>
-                            {blog.published_at
-                              ? format(new Date(blog.published_at), 'MMM d, yyyy')
-                              : 'Draft'}
-                          </span>
-                        </div>
-                        <span className="text-xs font-medium text-secondary opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center gap-1">
-                          Read <ArrowRight className="w-3 h-3" />
-                        </span>
-                      </div>
                     </div>
-                  </article>
+
+                    <div className="px-5 pb-5 mt-auto">
+                      <Separator className="mb-4" />
+                      <CardFooter className="p-0 flex items-center justify-between text-sm font-semibold text-foreground group-hover:text-emerald-600 transition-colors">
+                        <span>Read Article</span>
+                        <div className="size-8 rounded-md bg-muted/80 group-hover:bg-primary group-hover:text-primary-foreground flex items-center justify-center transition-all duration-200">
+                          <ArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" />
+                        </div>
+                      </CardFooter>
+                    </div>
+                  </Card>
                 ))}
               </div>
             </div>
           </section>
         )}
-
       </main>
 
       <CTA />

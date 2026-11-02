@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { ChevronRight, type LucideIcon } from "lucide-react"
 
 import {
@@ -62,13 +63,26 @@ export function NavMain({
                                     <DropdownMenuContent side="right" align="start" className="min-w-56 rounded-lg bg-sidebar p-1 text-sidebar-foreground border-sidebar-border">
                                         {item.items?.map((subItem) => (
                                             <DropdownMenuItem key={subItem.title} asChild>
-                                                <a href={subItem.url} className="cursor-pointer">
+                                                <Link href={subItem.url} className="cursor-pointer">
                                                     {subItem.title}
-                                                </a>
+                                                </Link>
                                             </DropdownMenuItem>
                                         ))}
                                     </DropdownMenuContent>
                                 </DropdownMenu>
+                            </SidebarMenuItem>
+                        )
+                    }
+
+                    if (!hasSubItems) {
+                        return (
+                            <SidebarMenuItem key={item.title}>
+                                <SidebarMenuButton asChild tooltip={item.title} isActive={item.isActive}>
+                                    <Link href={item.url}>
+                                        {item.icon && <item.icon />}
+                                        <span>{item.title}</span>
+                                    </Link>
+                                </SidebarMenuButton>
                             </SidebarMenuItem>
                         )
                     }
@@ -93,9 +107,9 @@ export function NavMain({
                                         {item.items?.map((subItem) => (
                                             <SidebarMenuSubItem key={subItem.title}>
                                                 <SidebarMenuSubButton asChild>
-                                                    <a href={subItem.url}>
+                                                    <Link href={subItem.url}>
                                                         <span>{subItem.title}</span>
-                                                    </a>
+                                                    </Link>
                                                 </SidebarMenuSubButton>
                                             </SidebarMenuSubItem>
                                         ))}

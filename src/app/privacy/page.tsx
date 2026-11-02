@@ -4,8 +4,11 @@ import { SiteHeader } from '@/components/site-header';
 import Footer from '@/components/layout/Footer';
 
 export const metadata: Metadata = {
-    title: 'Privacy Policy | Merchant Wealth',
-    description: 'Privacy Policy and Terms of Use for Merchant Wealth.',
+    title: 'Privacy Policy & DPDP Notice | Merchant Wealth',
+    description: 'Privacy Policy and Data Protection practices under the Digital Personal Data Protection (DPDP) Act for Merchant Wealth (ARN-347114).',
+    alternates: {
+        canonical: 'https://merchantwealth.in/privacy',
+    },
 };
 
 export default function PrivacyPolicy() {
@@ -35,7 +38,7 @@ export default function PrivacyPolicy() {
                                 <h2>Usage and Disclaimer</h2>
                                 <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-xl border border-slate-200 dark:border-slate-700 not-prose mb-8">
                                     <p className="mb-4 text-slate-700 dark:text-slate-300 leading-relaxed">
-                                        Merchant Wealth is an independent financial education platform. We are not a SEBI-registered
+                                        Merchant Wealth is an AMFI-Registered Mutual Fund Distributor (ARN-347114). We are not a SEBI-registered
                                         investment advisor or research analyst. All content is for educational and informational
                                         purposes only and should not be considered investment advice.
                                     </p>

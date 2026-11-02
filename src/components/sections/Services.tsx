@@ -1,141 +1,269 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, Target, ArrowRight, Star } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
+import Link from "next/link";
 import dynamic from "next/dynamic";
-const RiskAssessmentModal = dynamic(() => import("@/components/modals/RiskAssessmentModal"), { ssr: false });
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import {
+  Search,
+  Target,
+  ArrowRight,
+  CheckCircle2,
+  TrendingUp,
+  Sparkles,
+  BarChart3,
+  ShieldCheck,
+} from "lucide-react";
+
+const RiskAssessmentModal = dynamic(
+  () => import("@/components/modals/RiskAssessmentModal"),
+  { ssr: false }
+);
 
 const Services = () => {
   const [showRiskModal, setShowRiskModal] = useState(false);
 
-  const services = [
-    {
-      icon: Search,
-      title: "Mutual Fund Reviews",
-      description: "We help you understand different mutual funds in simple terms. No jargon, just clear comparisons to help you choose the right funds.",
-      features: ["Easy comparisons", "Clear explanations", "No complicated terms", "Honest reviews"],
-      colorClasses: {
-        icon: "text-emerald-500",
-        bg: "bg-emerald-500/10",
-        dot: "bg-emerald-500"
-      }
-    },
-    {
-      icon: Target,
-      title: "Goal-Based Planning",
-      description: "We help you plan your money for specific goals like buying a house, your child's education, or retirement. Simple planning, no promises.",
-      features: ["Retirement planning", "Education savings", "House buying goals", "Emergency funds"],
-      colorClasses: {
-        icon: "text-blue-500",
-        bg: "bg-blue-500/10",
-        dot: "bg-blue-500"
-      }
-    },
-  ];
-
   return (
-    <section id="services" className="py-24 relative overflow-hidden bg-background">
-      {/* Decorative Background Elements */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl opacity-50" />
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-secondary/5 rounded-full blur-3xl opacity-50" />
-      </div>
+    <section id="services" className="py-20 md:py-28 relative overflow-hidden bg-background">
+      {/* Ambient background glows */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-emerald-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        
         {/* Section Header */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-medium text-sm mb-6 shadow-sm">
-            <Star className="w-4 h-4 mr-2 fill-primary/20" />
-            Our Services
-          </div>
+        <div className="text-center max-w-3xl mx-auto mb-16 md:mb-20">
+          <Badge
+            variant="outline"
+            className="mb-4 gap-1.5 px-3 py-1 text-xs font-semibold bg-emerald-50/70 border-emerald-200 text-emerald-800 shadow-xs"
+          >
+            <Sparkles className="size-3.5 text-emerald-600" />
+            Our Focus & Capabilities
+          </Badge>
 
-          <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-6">
-            Comprehensive Financial Solutions
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-4">
+            Mutual Fund & SIP Distribution
           </h2>
 
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            From mutual fund selection to goal-based planning, we provide end-to-end investment solutions
-            designed to grow and protect your wealth.
+          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
+            From comprehensive scheme analysis to disciplined, milestone-driven SIP frameworks — 
+            we provide transparent mutual fund guidance and educational structures tailored for systematic wealth accumulation.
           </p>
         </div>
 
-        {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-          {services.map((service, index) => (
-            <div
-              key={service.title}
-              className="group relative"
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-3xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <Card className="relative h-full border-border/50 bg-card/50 backdrop-blur-xl hover:bg-card/80 transition-all duration-300 overflow-hidden rounded-3xl group-hover:shadow-2xl">
-                <CardHeader className="pb-4">
-                  <div className={`w-14 h-14 rounded-2xl ${service.colorClasses.bg} flex items-center justify-center mb-6 transition-transform duration-300`}>
-                    <service.icon className={`w-7 h-7 ${service.colorClasses.icon}`} />
+        {/* 2 Core Feature Cards - Composed with shadcn Primitives */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
+          
+          {/* Card 1: Mutual Fund Reviews */}
+          <Card className="flex flex-col justify-between border-border/80 bg-card/80 backdrop-blur-xs hover:border-emerald-500/40 hover:shadow-md transition-all duration-300">
+            <div>
+              <CardHeader className="pb-4">
+                <div className="flex items-center justify-between gap-4 mb-3">
+                  <div className="size-11 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-700 shadow-xs">
+                    <Search className="size-5" />
                   </div>
+                  <Badge variant="secondary" className="text-xs font-medium">
+                    Scheme Intelligence
+                  </Badge>
+                </div>
+                <CardTitle className="text-2xl font-bold text-foreground">
+                  Mutual Fund Reviews
+                </CardTitle>
+                <CardDescription className="text-sm sm:text-base leading-relaxed text-muted-foreground pt-1">
+                  We decode mutual funds into clear, actionable insights. No confusing jargon — just transparent comparative metrics, portfolio overlap checks, and historical performance context.
+                </CardDescription>
+              </CardHeader>
 
-                  <CardTitle className="text-2xl font-bold mb-2">
-                    {service.title}
-                  </CardTitle>
+              <CardContent className="flex flex-col gap-6">
+                {/* Feature Checklist */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[
+                    "Category peer benchmarking",
+                    "Expense ratio & TER analysis",
+                    "Risk-adjusted alpha & volatility",
+                    "Distributor-neutral review",
+                  ].map((feature) => (
+                    <div key={feature} className="flex items-center gap-2.5 text-sm text-foreground/90">
+                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+                      <span>{feature}</span>
+                    </div>
+                  ))}
+                </div>
 
-                  <CardDescription className="text-base leading-relaxed">
-                    {service.description}
-                  </CardDescription>
-                </CardHeader>
-
-                <CardContent>
-                  <ul className="space-y-3 mb-8">
-                    {service.features.map((feature) => (
-                      <li key={feature} className="flex items-center text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-                        <div className={`w-1.5 h-1.5 rounded-full ${service.colorClasses.dot} mr-3`} />
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-
-                  <Button
-                    className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 transition-all duration-300"
-                    asChild
-                  >
-                    <Link href="/contact" scroll={true}>
-                      Contact Us
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
+                {/* Micro Visual Card: Scheme Evaluation Snapshot */}
+                <div className="rounded-lg border border-border/70 bg-muted/40 p-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between text-xs font-medium">
+                    <span className="flex items-center gap-1.5 text-foreground font-semibold">
+                      <BarChart3 className="size-3.5 text-emerald-600" />
+                      Comparative Framework Snapshot
+                    </span>
+                    <Badge variant="outline" className="text-[11px] bg-background">
+                      Large & Flexi-Cap
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 pt-1 border-t border-border/40 text-center">
+                    <div className="p-2 rounded-md bg-background/80 border border-border/40">
+                      <div className="text-[11px] text-muted-foreground">Rolling Consistency</div>
+                      <div className="text-sm font-semibold text-emerald-600">Top Quartile</div>
+                    </div>
+                    <div className="p-2 rounded-md bg-background/80 border border-border/40">
+                      <div className="text-[11px] text-muted-foreground">Portfolio Overlap</div>
+                      <div className="text-sm font-semibold text-foreground">&lt; 18% Target</div>
+                    </div>
+                    <div className="p-2 rounded-md bg-background/80 border border-border/40">
+                      <div className="text-[11px] text-muted-foreground">Risk Rating</div>
+                      <div className="text-sm font-semibold text-foreground">SEBI Compliant</div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
             </div>
-          ))}
+
+            <div>
+              <Separator />
+              <CardFooter className="pt-4 flex items-center justify-between">
+                <Button variant="inverse" size="sm" asChild>
+                  <Link href="/contact" className="gap-1.5">
+                    <span>Contact Us</span>
+                    <ArrowRight className="size-4" />
+                  </Link>
+                </Button>
+                <span className="text-xs text-muted-foreground font-medium flex items-center gap-1">
+                  <ShieldCheck className="size-3.5 text-emerald-600" />
+                  AMFI ARN-347114
+                </span>
+              </CardFooter>
+            </div>
+          </Card>
+
+          {/* Card 2: Goal-Based SIP Structuring */}
+          <Card className="flex flex-col justify-between border-border/80 bg-card/80 backdrop-blur-xs hover:border-emerald-500/40 hover:shadow-md transition-all duration-300">
+            <div>
+              <CardHeader className="pb-4">
+                <div className="flex items-center justify-between gap-4 mb-3">
+                  <div className="size-11 rounded-lg bg-teal-50 border border-teal-200/80 flex items-center justify-center text-teal-700 shadow-xs">
+                    <Target className="size-5" />
+                  </div>
+                  <Badge variant="secondary" className="text-xs font-medium">
+                    Financial Planning
+                  </Badge>
+                </div>
+                <CardTitle className="text-2xl font-bold text-foreground">
+                  Goal-Based SIP Structuring
+                </CardTitle>
+                <CardDescription className="text-sm sm:text-base leading-relaxed text-muted-foreground pt-1">
+                  We design structured, goal-aligned Systematic Investment Plans (SIPs) engineered for your key milestones — whether planning for retirement, home buying, or child education.
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent className="flex flex-col gap-6">
+                {/* Feature Checklist */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[
+                    "Horizon & milestone mapping",
+                    "Step-Up annual SIP calculations",
+                    "Asset rebalancing frameworks",
+                    "Liquid emergency buffers",
+                  ].map((feature) => (
+                    <div key={feature} className="flex items-center gap-2.5 text-sm text-foreground/90">
+                      <CheckCircle2 className="size-4 text-teal-600 shrink-0" />
+                      <span>{feature}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Micro Visual Card: Milestone Allocation Blueprint */}
+                <div className="rounded-lg border border-border/70 bg-muted/40 p-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between text-xs font-medium">
+                    <span className="flex items-center gap-1.5 text-foreground font-semibold">
+                      <TrendingUp className="size-3.5 text-teal-600" />
+                      Milestone Horizon Blueprint
+                    </span>
+                    <Badge variant="outline" className="text-[11px] bg-background">
+                      Targeted Horizon
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 pt-1 border-t border-border/40 text-center">
+                    <div className="p-2 rounded-md bg-background/80 border border-border/40">
+                      <div className="text-[11px] text-muted-foreground">Emergency Buffer</div>
+                      <div className="text-sm font-semibold text-teal-600">6 Months Liquid</div>
+                    </div>
+                    <div className="p-2 rounded-md bg-background/80 border border-border/40">
+                      <div className="text-[11px] text-muted-foreground">Equity Allocation</div>
+                      <div className="text-sm font-semibold text-foreground">Goal-Matched</div>
+                    </div>
+                    <div className="p-2 rounded-md bg-background/80 border border-border/40">
+                      <div className="text-[11px] text-muted-foreground">Annual Review</div>
+                      <div className="text-sm font-semibold text-foreground">Rebalanced</div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </div>
+
+            <div>
+              <Separator />
+              <CardFooter className="pt-4 flex items-center justify-between">
+                <Button
+                  variant="shimmer"
+                  size="sm"
+                  onClick={() => setShowRiskModal(true)}
+                  className="gap-1.5"
+                >
+                  <span>Start Assessment</span>
+                  <ArrowRight className="size-4" />
+                </Button>
+                <span className="text-xs text-muted-foreground font-medium flex items-center gap-1">
+                  <ShieldCheck className="size-3.5 text-teal-600" />
+                  Personalized Roadmap
+                </span>
+              </CardFooter>
+            </div>
+          </Card>
+
         </div>
 
-        {/* CTA Banner */}
-        <div className="mt-20 relative rounded-3xl overflow-hidden shadow-2xl">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary to-primary/80" />
-          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=2565&auto=format&fit=crop')] opacity-10 bg-cover bg-center mix-blend-overlay" />
-
-          <div className="relative z-10 p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
-            <div className="max-w-xl">
-              <h3 className="text-2xl md:text-3xl font-bold text-white mb-3">
-                Ready to Start Your Investment Journey?
+        {/* Call to Action Banner - Official shadcn Card Composition */}
+        <Card className="relative overflow-hidden border-emerald-200/80 bg-gradient-to-r from-emerald-50/80 via-teal-50/40 to-background shadow-xs">
+          <CardContent className="p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="space-y-2 text-center md:text-left">
+              <div className="flex items-center justify-center md:justify-start gap-2">
+                <Badge variant="outline" className="bg-background text-emerald-800 border-emerald-200 text-xs">
+                  Free Assessment
+                </Badge>
+                <span className="text-xs text-muted-foreground font-medium">Takes 2 minutes</span>
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                Ready to Understand Your Investor Profile?
               </h3>
-              <p className="text-primary-foreground/90 text-lg">
-                Take our comprehensive risk assessment to get personalized recommendations.
+              <p className="text-sm sm:text-base text-muted-foreground max-w-xl">
+                Take our comprehensive risk assessment to uncover your behavioral profile and explore suitable mutual fund asset allocation frameworks.
               </p>
             </div>
+            
             <Button
+              variant="shimmer"
               size="lg"
-              variant="secondary"
-              className="shadow-xl hover:shadow-2xl transition-all min-w-[200px] rounded-full"
               onClick={() => setShowRiskModal(true)}
+              className="gap-2 shrink-0 min-w-[200px]"
             >
-              Start Risk Assessment
-              <ArrowRight className="ml-2 w-5 h-5" />
+              <span>Start Risk Assessment</span>
+              <ArrowRight className="size-4" />
             </Button>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
+
       </div>
+
       <RiskAssessmentModal isOpen={showRiskModal} onOpenChange={setShowRiskModal} />
     </section>
   );

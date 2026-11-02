@@ -1,8 +1,6 @@
 "use client";
 
-import { ThemeProvider as NextThemesProvider } from "next-themes";
-import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/app-sidebar";
+import { AppLayout } from "@/components/app-layout";
 import EmailVerificationModal from "@/components/auth/EmailVerificationModal";
 
 export default function DashboardLayout({
@@ -11,14 +9,9 @@ export default function DashboardLayout({
     children: React.ReactNode;
 }) {
     return (
-        <NextThemesProvider attribute="class" defaultTheme="system" enableSystem>
-            <SidebarProvider>
-                <AppSidebar />
-                <SidebarInset>
-                    {children}
-                </SidebarInset>
-            </SidebarProvider>
+        <AppLayout>
+            {children}
             <EmailVerificationModal />
-        </NextThemesProvider>
+        </AppLayout>
     );
 }

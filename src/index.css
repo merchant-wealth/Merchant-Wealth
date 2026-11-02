@@ -7,115 +7,86 @@
 
 @layer base {
   :root {
-    /* Core Brand Colors - Navy & Teal */
-    --primary: 211 100% 12%;
-    /* Deep Merchant Navy #001D3D */
-    --primary-foreground: 0 0% 98%;
-    /* Off White */
-    --primary-light: 211 50% 18%;
-    /* Lighter Navy for hover/accents */
-
-    --secondary: 164 52% 46%;
-    /* Vibrant Wealth Teal #38B291 */
-    --secondary-foreground: 0 0% 98%;
-    /* Off White */
-    --secondary-light: 164 52% 51%;
-    /* Lighter Teal */
-
-    --accent: 240 4.8% 95.9%;
-    /* Neutral Accent (Matching Sidebar/Muted) */
-    --accent-foreground: 240 5.9% 10%;
-
-    /* Background & Surface Colors */
-    --background: 210 14% 95%;
-    /* Clean Slate #F1F3F5 */
-    --foreground: 0 0% 10%;
-    /* Obsidian #1A1A1A */
+    /* Shadcn Zinc Design System - Official Benchmark from ui.shadcn.com */
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
 
     --card: 0 0% 100%;
-    /* White Cards */
-    --card-foreground: 0 0% 10%;
-    /* Obsidian */
-
-    --muted: 210 14% 90%;
-    /* Darker Slate */
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --card-foreground: 240 10% 3.9%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
+    --popover-foreground: 240 10% 3.9%;
 
-    /* Interactive Elements */
-    --border: 161 41% 70%;
-    /* Sage Tint #90D3BE */
-    --input: 161 41% 70%;
-    /* Sage Tint */
-    --ring: 164 52% 46%;
-    /* Teal Ring */
+    --primary: 240 5.9% 10%;
+    --primary-foreground: 0 0% 98%;
 
-    /* Status Colors */
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 0 0% 98%;
 
-    --success: 142 76% 36%;
-    --success-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 5.9% 10%;
 
-    --warning: 48 96% 53%;
-    --warning-foreground: 222 84% 4.9%;
+    --radius: 0.5rem;
+
+    /* Chart Tokens - Sleek monochrome spectrum matching screenshot */
+    --chart-1: 240 5.9% 10%;
+    --chart-2: 240 3.8% 46.1%;
+    --chart-3: 240 5% 64.9%;
+    --chart-4: 240 4.8% 95.9%;
+    --chart-5: 240 3.7% 15.9%;
 
     /* Gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)));
-    --gradient-card: linear-gradient(145deg, hsl(var(--card)), hsl(var(--background)));
-    --gradient-accent: linear-gradient(90deg, hsl(var(--secondary)), hsl(var(--accent)));
+    --gradient-hero: linear-gradient(135deg, hsl(240 5.9% 10%), hsl(240 3.8% 46.1%));
+    --gradient-card: linear-gradient(145deg, hsl(var(--card)), hsl(var(--muted)/0.5));
+    --gradient-accent: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--muted-foreground)));
     --gradient-subtle: linear-gradient(135deg, hsl(var(--background)), hsl(var(--muted)/0.3));
 
     /* Shadows */
-    --shadow-sm: 0 1px 2px 0 hsl(var(--primary) / 0.05);
-    --shadow-md: 0 4px 6px -1px hsl(var(--primary) / 0.1), 0 2px 4px -1px hsl(var(--primary) / 0.06);
-    --shadow-lg: 0 10px 15px -3px hsl(var(--primary) / 0.1), 0 4px 6px -2px hsl(var(--primary) / 0.05);
-    --shadow-card: 0 8px 30px -8px hsl(var(--primary) / 0.15);
-    --shadow-glow: 0 0 40px hsl(var(--secondary) / 0.3);
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+    --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
 
-    /* Animations */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-
-    --radius: 0.75rem;
-
+    /* Sidebar Tokens (Light) - Official sidebar-08 */
     --sidebar-background: 0 0% 98%;
-
     --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 240 4.8% 95.9%;
-
     --sidebar-accent-foreground: 240 5.9% 10%;
-
     --sidebar-border: 220 13% 91%;
-
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
+    /* Pure Shadcn Zinc Dark Theme from sidebar-08 */
+    --background: 240 10% 3.9%; /* #09090b */
+    --foreground: 0 0% 98%;     /* #FAFAFA */
 
-    --card: 240 10% 3.9%;
+    --card: 240 5.9% 10%;       /* #18181b */
     --card-foreground: 0 0% 98%;
 
-    --popover: 240 10% 3.9%;
+    --popover: 240 5.9% 10%;
     --popover-foreground: 0 0% 98%;
 
     --primary: 0 0% 98%;
     --primary-foreground: 240 5.9% 10%;
 
-    --secondary: 240 3.7% 15.9%;
+    --secondary: 240 3.7% 15.9%; /* #27272a */
     --secondary-foreground: 0 0% 98%;
 
     --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
+    --muted-foreground: 240 5% 64.9%; /* #A1A1AA */
 
     --accent: 240 3.7% 15.9%;
     --accent-foreground: 0 0% 98%;
@@ -123,14 +94,21 @@
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 240 3.7% 15.9%;
+    --border: 240 3.7% 15.9%;   /* #27272a */
     --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+    --ring: 217.2 91.2% 59.8%;
 
-    /* Sidebar - keeping it slightly distinct or matching card */
-    --sidebar-background: 240 5.9% 10%;
+    /* Chart Tokens (Dark) */
+    --chart-1: 0 0% 98%;
+    --chart-2: 240 5% 64.9%;
+    --chart-3: 240 3.7% 15.9%;
+    --chart-4: 240 3.8% 46.1%;
+    --chart-5: 240 4.8% 95.9%;
+
+    /* Sidebar Tokens (Dark) - Official sidebar-08 */
+    --sidebar-background: 240 5.9% 10%; /* #18181b */
     --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary: 224.3 76.3% 48%; /* Vivid Blue #2563EB matching Acme logo in screenshot */
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 240 3.7% 15.9%;
     --sidebar-accent-foreground: 240 4.8% 95.9%;
@@ -140,8 +118,24 @@
 }
 
 @layer base {
-  * {
+  *,
+  *::before,
+  *::after {
     @apply border-border;
+  }
+
+  /* Completely remove scrollbars from the sidebar on all browsers */
+  [data-sidebar] *::-webkit-scrollbar,
+  [data-sidebar]::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  [data-sidebar] *,
+  [data-sidebar] {
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
   }
 
   body {

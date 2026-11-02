@@ -1,58 +1,69 @@
 'use client';
-import React from 'react';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { MenuToggleIcon } from '@/components/ui/menu-toggle-icon';
-import { ArrowRight } from 'lucide-react';
-import { useScroll } from '@/hooks/use-scroll';
-import { useAuth } from '@/contexts/AuthContext';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import {
+    Sheet,
+    SheetContent,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+} from '@/components/ui/sheet';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useAuth } from '@/contexts/AuthContext';
+import { ArrowRight, Menu, ChevronDown, Calculator, BookOpen } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export function SiteHeader() {
-    const [open, setOpen] = React.useState(false);
-    const scrolled = useScroll(10);
     const router = useRouter();
+    const pathname = usePathname();
     const { user } = useAuth();
+    const [mobileOpen, setMobileOpen] = useState(false);
+    const [isScrolled, setIsScrolled] = useState(false);
+    const [isVisible, setIsVisible] = useState(true);
 
-    const links = [
-        {
-            label: 'Home',
-            href: '/#home',
-        },
-        {
-            label: 'Services',
-            href: '/#services',
-        },
-        {
-            label: 'Blog',
-            href: '/blog',
-        },
-        {
-            label: 'Contact',
-            href: '/contact',
-        }
-    ];
+    useEffect(() => {
+        let lastScrollY = window.scrollY;
 
-    React.useEffect(() => {
-        if (open) {
-            // Disable scroll
-            document.body.style.overflow = 'hidden';
-        } else {
-            // Re-enable scroll
-            document.body.style.overflow = '';
-        }
+        const handleScroll = () => {
+            const currentScrollY = window.scrollY;
 
-        // Cleanup when component unmounts (important for Next.js)
-        return () => {
-            document.body.style.overflow = '';
+            if (currentScrollY > 20) {
+                setIsScrolled(true);
+                // Scrolling UP: reveal header
+                if (currentScrollY < lastScrollY) {
+                    setIsVisible(true);
+                }
+                // Scrolling DOWN: hide header
+                else if (currentScrollY > lastScrollY + 5) {
+                    setIsVisible(false);
+                }
+            } else {
+                // At top of page: always visible and transparent
+                setIsScrolled(false);
+                setIsVisible(true);
+            }
+
+            lastScrollY = currentScrollY;
         };
-    }, [open]);
 
-    const handleNavigation = (href: string) => {
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
+
+    const handleNavClick = (href: string) => {
+        setMobileOpen(false);
         if (href.startsWith('/#')) {
             const hash = href.substring(1);
-            if (window.location.pathname !== '/') {
+            if (pathname !== '/') {
                 router.push('/' + hash);
             } else {
                 const element = document.querySelector(hash);
@@ -61,109 +72,273 @@ export function SiteHeader() {
         } else {
             router.push(href);
         }
-        setOpen(false);
     };
 
     return (
         <header
             className={cn(
-                'fixed top-0 left-0 right-0 z-50 mx-auto w-full border-b border-transparent bg-transparent transition-[width,padding,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[width,background-color,padding]',
-                {
-                    'bg-background/95 supports-[backdrop-filter]:bg-background/50 border-border backdrop-blur-lg md:top-4 md:max-w-4xl md:rounded-full md:shadow-lg':
-                        scrolled && !open,
-                    'bg-background/90': open,
-                },
+                "fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 ease-in-out",
+                isVisible || mobileOpen ? "translate-y-0" : "-translate-y-full",
+                isScrolled
+                    ? "border-b border-border/50 bg-background/85 backdrop-blur-md shadow-xs supports-[backdrop-filter]:bg-background/70"
+                    : "border-b border-transparent bg-transparent"
             )}
         >
-            <nav
-                className={cn(
-                    'flex h-14 w-full items-center justify-between px-4 md:h-16 md:transition-all md:duration-300 md:ease-[cubic-bezier(0.16,1,0.3,1)] mx-auto',
-                    {
-                        'md:px-6': scrolled,
-                    },
-                )}
-            >
-                {/* Left: Logo */}
-                <div className="flex items-center justify-start flex-1" onClick={() => router.push('/')}>
-                    <div className="flex items-center gap-2 cursor-pointer">
-                        <div className="relative w-7 h-7 md:w-8 md:h-8">
-                            <Image src="/images/logo.png" alt="Merchant Wealth" fill className="object-contain" priority />
-                        </div>
-                        <div className="flex flex-col">
-                            <span className="font-poppins font-bold text-lg leading-none text-primary">Merchant Wealth</span>
-                            <span className="text-[10px] text-muted-foreground hidden sm:block">AMFI Regd. Mutual Fund Distributor</span>
-                        </div>
+            <div className="max-w-7xl mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
+                {/* Brand Logo */}
+                <Link href="/" className="flex items-center gap-3 group">
+                    <div className="relative w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center">
+                        <Image
+                            src="/images/logo.png"
+                            alt="Merchant Wealth Logo"
+                            fill
+                            className="object-contain"
+                            priority
+                        />
                     </div>
-                </div>
+                    <div className="flex flex-col">
+                        <span className="font-poppins font-bold text-lg leading-tight text-slate-900 group-hover:text-emerald-600 transition-colors">
+                            Merchant Wealth
+                        </span>
+                        <span className="text-[10px] font-medium text-slate-500 leading-tight">
+                            AMFI Regd. Mutual Fund Distributor
+                        </span>
+                    </div>
+                </Link>
 
-                {/* Center: Menu Links */}
-                <div className="hidden items-center justify-center gap-2 md:flex flex-1">
-                    {links.map((link, i) => (
-                        <a
-                            key={i}
-                            className={cn(
-                                buttonVariants({ variant: 'ghost' }),
-                                "cursor-pointer hover:bg-secondary/10 hover:text-secondary rounded-full"
-                            )}
-                            onClick={(e) => { e.preventDefault(); handleNavigation(link.href); }}
-                            href={link.href}
-                        >
-                            {link.label}
-                        </a>
-                    ))}
-                </div>
-
-                {/* Right: Sign In Button / Dashboard & Mobile Toggle */}
-                <div className="flex items-center justify-end flex-1 gap-2">
-                    <Button
-                        onClick={() => router.push(user ? '/dashboard' : '/auth')}
-                        className="hidden md:flex min-w-[100px] gap-2 group"
+                {/* Desktop Navigation Links */}
+                <nav className="hidden md:flex items-center gap-1 lg:gap-1.5">
+                    <button
+                        type="button"
+                        onClick={() => handleNavClick('/#home')}
+                        className={cn(
+                            "px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors cursor-pointer",
+                            pathname === '/' ? "text-emerald-700 bg-emerald-50" : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80"
+                        )}
                     >
-                        {user ? "Dashboard" : "Sign In"}
-                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                    </Button>
-                    <Button size="icon" variant="outline" onClick={() => setOpen(!open)} className="md:hidden">
-                        <MenuToggleIcon open={open} className="size-4" duration={300} />
-                    </Button>
-                </div>
-            </nav>
+                        Home
+                    </button>
 
-            {/* Mobile Menu Overlay */}
-            <div
-                className={cn(
-                    'bg-background/90 fixed top-14 right-0 bottom-0 left-0 z-50 flex flex-col overflow-hidden border-y md:hidden',
-                    open ? 'block' : 'hidden',
-                )}
-            >
-                <div
-                    data-slot={open ? 'open' : 'closed'}
-                    className={cn(
-                        'data-[slot=open]:animate-in data-[slot=open]:zoom-in-95 data-[slot=closed]:animate-out data-[slot=closed]:zoom-out-95 ease-out',
-                        'flex h-full w-full flex-col justify-between gap-y-2 p-4',
-                    )}
-                >
-                    <div className="grid gap-y-2">
-                        {links.map((link) => (
-                            <a
-                                key={link.label}
-                                className={buttonVariants({
-                                    variant: 'ghost',
-                                    className: 'justify-start',
-                                })}
-                                href={link.href}
-                                onClick={(e) => { e.preventDefault(); handleNavigation(link.href); }}
+                    <button
+                        type="button"
+                        onClick={() => handleNavClick('/#services')}
+                        className="px-3.5 py-1.5 rounded-full text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors cursor-pointer"
+                    >
+                        Services
+                    </button>
+
+                    {/* Tools Dropdown Menu */}
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <button
+                                type="button"
+                                className={cn(
+                                    "px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors cursor-pointer flex items-center gap-1 outline-none",
+                                    pathname?.includes('/calculator')
+                                        ? "text-emerald-700 bg-emerald-50"
+                                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80"
+                                )}
                             >
-                                {link.label}
-                            </a>
-                        ))}
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <Button variant="outline" className="w-full" onClick={() => router.push('/auth')}>
-                            Sign In
+                                <span>Tools</span>
+                                <ChevronDown className="size-3.5 text-slate-400 group-data-[state=open]:rotate-180 transition-transform" />
+                            </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" className="w-64 p-2 rounded-2xl bg-card border-border/70 shadow-xl">
+                            <DropdownMenuItem asChild className="rounded-xl p-2.5 cursor-pointer focus:bg-emerald-50/70 focus:text-emerald-900">
+                                <Link href="/calculator" className="flex items-start gap-3 w-full">
+                                    <div className="size-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                                        <Calculator className="size-4.5" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <div className="font-semibold text-xs text-foreground">SIP Calculator</div>
+                                        <div className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
+                                            Calculate returns on monthly SIP & lumpsum investments
+                                        </div>
+                                    </div>
+                                </Link>
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+
+                    {/* Articles Link (Redirects to Blog Library) */}
+                    <Link
+                        href="/blog"
+                        className={cn(
+                            "px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors cursor-pointer",
+                            pathname?.startsWith('/blog') || pathname === '/articles'
+                                ? "text-emerald-700 bg-emerald-50"
+                                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80"
+                        )}
+                    >
+                        Articles
+                    </Link>
+
+                    <Link
+                        href="/contact"
+                        className={cn(
+                            "px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors cursor-pointer",
+                            pathname === '/contact'
+                                ? "text-emerald-700 bg-emerald-50"
+                                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80"
+                        )}
+                    >
+                        Contact
+                    </Link>
+                </nav>
+
+                {/* Right Action Buttons */}
+                <div className="flex items-center gap-2">
+                    {user ? (
+                        <Button
+                            variant="shimmer"
+                            size="sm"
+                            onClick={() => router.push('/dashboard')}
+                            className="hidden sm:inline-flex items-center gap-1.5"
+                        >
+                            <span>Dashboard</span>
+                            <ArrowRight className="size-4" />
                         </Button>
-                    </div>
+                    ) : (
+                        <div className="hidden sm:flex items-center gap-2">
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => router.push('/auth')}
+                            >
+                                Sign In
+                            </Button>
+                            <Button
+                                variant="shimmer"
+                                size="sm"
+                                onClick={() => router.push('/auth?view=signup')}
+                            >
+                                Get Started
+                            </Button>
+                        </div>
+                    )}
+
+                    {/* Mobile Navigation Sheet */}
+                    <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+                        <SheetTrigger asChild>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="md:hidden"
+                                aria-label="Open mobile menu"
+                            >
+                                <Menu className="w-5 h-5" />
+                            </Button>
+                        </SheetTrigger>
+                        <SheetContent side="right" className="w-[300px] sm:w-[350px] p-6 flex flex-col justify-between">
+                            <div className="space-y-6">
+                                <SheetHeader className="text-left pb-4 border-b border-border/50">
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="relative w-7 h-7">
+                                            <Image src="/images/logo.png" alt="Merchant Wealth" fill className="object-contain" />
+                                        </div>
+                                        <div>
+                                            <SheetTitle className="text-base font-bold text-foreground">
+                                                Merchant Wealth
+                                            </SheetTitle>
+                                            <p className="text-[11px] text-muted-foreground">
+                                                AMFI Regd. ARN-347114
+                                            </p>
+                                        </div>
+                                    </div>
+                                </SheetHeader>
+
+                                <nav className="flex flex-col space-y-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => handleNavClick('/#home')}
+                                        className="px-3 py-2.5 text-left rounded-lg text-base font-medium text-foreground hover:text-primary hover:bg-muted transition-colors"
+                                    >
+                                        Home
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => handleNavClick('/#services')}
+                                        className="px-3 py-2.5 text-left rounded-lg text-base font-medium text-foreground hover:text-primary hover:bg-muted transition-colors"
+                                    >
+                                        Services
+                                    </button>
+
+                                    {/* Mobile Tools Section */}
+                                    <div className="pt-2 pb-1">
+                                        <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-3 block mb-1">
+                                          Financial Tools
+                                        </span>
+                                        <Link
+                                            href="/calculator"
+                                            onClick={() => setMobileOpen(false)}
+                                            className="px-3 py-2 rounded-xl text-sm font-medium text-foreground hover:bg-muted flex items-center gap-2.5 transition-colors"
+                                        >
+                                            <Calculator className="size-4 text-emerald-600" />
+                                            <span>SIP Calculator</span>
+                                        </Link>
+                                    </div>
+
+                                    {/* Mobile Articles Link */}
+                                    <Link
+                                        href="/blog"
+                                        onClick={() => setMobileOpen(false)}
+                                        className="px-3 py-2.5 rounded-lg text-base font-medium text-foreground hover:text-primary hover:bg-muted transition-colors"
+                                    >
+                                        Articles
+                                    </Link>
+
+                                    <Link
+                                        href="/contact"
+                                        onClick={() => setMobileOpen(false)}
+                                        className="px-3 py-2.5 rounded-lg text-base font-medium text-foreground hover:text-primary hover:bg-muted transition-colors"
+                                    >
+                                        Contact
+                                    </Link>
+                                </nav>
+                            </div>
+
+                            <div className="pt-6 border-t border-border/50 flex flex-col gap-2">
+                                {user ? (
+                                    <Button
+                                        variant="shimmer"
+                                        className="w-full"
+                                        onClick={() => {
+                                            setMobileOpen(false);
+                                            router.push('/dashboard');
+                                        }}
+                                    >
+                                        Dashboard <ArrowRight className="ml-2 size-4" />
+                                    </Button>
+                                ) : (
+                                    <>
+                                        <Button
+                                            variant="shimmer"
+                                            className="w-full"
+                                            onClick={() => {
+                                                setMobileOpen(false);
+                                                router.push('/auth?view=signup');
+                                            }}
+                                        >
+                                            Get Started <ArrowRight className="ml-2 size-4" />
+                                        </Button>
+                                        <Button
+                                            variant="ghost"
+                                            className="w-full"
+                                            onClick={() => {
+                                                setMobileOpen(false);
+                                                router.push('/auth');
+                                            }}
+                                        >
+                                            Sign In
+                                        </Button>
+                                    </>
+                                )}
+                            </div>
+                        </SheetContent>
+                    </Sheet>
                 </div>
             </div>
-        </header >
+        </header>
     );
 }

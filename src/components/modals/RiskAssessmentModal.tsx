@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowRight, CheckCircle, Play, Edit2, Loader2 } from "lucide-react";
+import { ArrowRight, CheckCircle, CheckCircle2, Play, Edit2, Loader2, Sparkles, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
@@ -224,7 +226,7 @@ const RiskAssessmentModal = ({ isOpen, onOpenChange }: RiskAssessmentModalProps)
                 { value: 'Debt MF', label: 'Debt Mutual Funds', score: 1 },
                 { value: 'Equity MF', label: 'Equity Mutual Funds', score: 3 },
                 { value: 'Stocks', label: 'Direct Stocks', score: 4 },
-                { value: 'PMS', label: 'PMS / AIFs', score: 4 },
+                { value: 'Index', label: 'Index & Hybrid Funds', score: 2 },
             ]
         }
     ];
@@ -330,8 +332,10 @@ const RiskAssessmentModal = ({ isOpen, onOpenChange }: RiskAssessmentModalProps)
             if (user) {
                 await supabase.from('risk_assessments').insert(assessmentData);
             } else {
-                // Store in local storage/session if not logged in? 
-                // For now just show result
+                if (typeof window !== 'undefined') {
+                    localStorage.setItem('pending_risk_assessment', JSON.stringify(assessmentData));
+                } 
+
             }
 
             setRiskResult(result);
@@ -350,11 +354,15 @@ const RiskAssessmentModal = ({ isOpen, onOpenChange }: RiskAssessmentModalProps)
 
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[600px] border-none shadow-2xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl p-0 overflow-hidden">
+            <DialogContent className="sm:max-w-[600px] border border-border/80 shadow-2xl bg-card text-card-foreground p-0 overflow-hidden">
+                <DialogHeader className="sr-only">
+                    <DialogTitle>Risk Profile Assessment</DialogTitle>
+                    <DialogDescription>Assess your risk appetite and investment personality</DialogDescription>
+                </DialogHeader>
                 {step !== 'start' && step !== 'results' && (
                     <div className="absolute top-0 left-0 right-0 h-1 bg-muted z-10">
                         <motion.div
-                            className="h-full bg-secondary"
+                            className="h-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-600"
                             initial={{ width: 0 }}
                             animate={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}
                             transition={{ duration: 0.5 }}
@@ -372,19 +380,20 @@ const RiskAssessmentModal = ({ isOpen, onOpenChange }: RiskAssessmentModalProps)
                                 exit={{ opacity: 0, scale: 0.95 }}
                                 className="text-center space-y-6 py-6"
                             >
-                                <div className="mx-auto w-20 h-20 bg-secondary/10 rounded-full flex items-center justify-center mb-4">
-                                    <Play className="w-8 h-8 text-secondary ml-1" />
+                                <div className="mx-auto size-16 bg-emerald-50 border border-emerald-200/80 rounded-2xl flex items-center justify-center mb-2 text-emerald-700 shadow-xs">
+                                    <Sparkles className="size-8" />
                                 </div>
                                 <div className="space-y-2">
-                                    <h2 className="text-3xl font-bold text-primary">Risk Profile Check</h2>
+                                    <Badge variant="outline" className="bg-emerald-50 text-emerald-800 border-emerald-200 text-xs font-semibold mb-2">60-Second Investor Assessment</Badge><h2 className="text-2xl sm:text-3xl font-bold text-foreground">Discover Your Investor Profile</h2>
                                     <p className="text-muted-foreground">
                                         Discover your investment personality in 60 seconds with our smart assessment.
                                     </p>
                                 </div>
                                 <Button
+                                    variant="shimmer"
                                     size="lg"
                                     onClick={handleStart}
-                                    className="w-full h-14 text-lg font-semibold bg-secondary hover:bg-secondary-light shadow-lg hover:shadow-secondary/20 transition-all"
+                                    className="w-full gap-2"
                                 >
                                     Start Assessment
                                 </Button>
@@ -401,8 +410,15 @@ const RiskAssessmentModal = ({ isOpen, onOpenChange }: RiskAssessmentModalProps)
                                 className="space-y-6 pt-4"
                             >
                                 <div className="space-y-2">
-                                    <span className="text-sm font-medium text-secondary uppercase tracking-wider">{currentQuestionData.section}</span>
-                                    <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100 leading-tight">
+                                    <div className="flex items-center justify-between gap-2 pb-1">
+                                        <Badge variant="outline" className="bg-emerald-50 text-emerald-800 border-emerald-200 text-xs font-semibold">
+                                            {currentQuestionData.section}
+                                        </Badge>
+                                        <span className="text-xs text-muted-foreground font-medium">
+                                            Question {currentQuestion + 1} of {questions.length}
+                                        </span>
+                                    </div>
+                                    <h3 className="text-xl sm:text-2xl font-bold text-foreground leading-snug">
                                         {currentQuestionData.question}
                                     </h3>
                                 </div>
@@ -426,13 +442,13 @@ const RiskAssessmentModal = ({ isOpen, onOpenChange }: RiskAssessmentModalProps)
                                             {currentQuestionData.options.map(opt => (
                                                 <label
                                                     key={opt.value}
-                                                    className={`flex items-center p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 hover:border-secondary/50 hover:bg-secondary/5 ${currentAnswer === opt.value ? 'border-secondary bg-secondary/10' : 'border-transparent bg-slate-50 dark:bg-slate-800/50'
+                                                    className={`flex items-center p-3.5 sm:p-4 rounded-xl border text-sm sm:text-base cursor-pointer transition-all duration-200 ${currentAnswer === opt.value ? 'border-emerald-600 bg-emerald-50/70 text-foreground ring-1 ring-emerald-600/30 font-medium' : 'border-border/80 bg-muted/30 text-foreground hover:bg-muted/70 hover:border-border'
                                                         }`}
                                                     onClick={() => handleAnswerChange(currentQuestionData.id, opt.value)}
                                                 >
-                                                    <div className={`w-5 h-5 rounded-full border-2 mr-4 flex items-center justify-center flex-shrink-0 ${currentAnswer === opt.value ? 'border-secondary' : 'border-slate-300 dark:border-slate-600'
+                                                    <div className={`w-5 h-5 rounded-full border-2 mr-4 flex items-center justify-center flex-shrink-0 ${currentAnswer === opt.value ? 'border-emerald-600 bg-emerald-600' : 'border-muted-foreground/40 bg-background'
                                                         }`}>
-                                                        {currentAnswer === opt.value && <div className="w-2.5 h-2.5 rounded-full bg-secondary" />}
+                                                        {currentAnswer === opt.value && <div className="size-2 rounded-full bg-white" />}
                                                     </div>
                                                     <span className="text-lg font-medium">{opt.label}</span>
                                                 </label>
@@ -447,7 +463,7 @@ const RiskAssessmentModal = ({ isOpen, onOpenChange }: RiskAssessmentModalProps)
                                                 return (
                                                     <label
                                                         key={opt.value}
-                                                        className={`flex items-center p-3 rounded-xl border-2 cursor-pointer transition-all duration-200 ${selected ? 'border-secondary bg-secondary/10' : 'border-transparent bg-slate-50 dark:bg-slate-800/50'
+                                                        className={`flex items-center p-3 rounded-xl border text-sm cursor-pointer transition-all duration-200 ${selected ? 'border-emerald-600 bg-emerald-50/70 text-foreground ring-1 ring-emerald-600/30 font-medium' : 'border-border/80 bg-muted/30 text-foreground hover:bg-muted/70 hover:border-border'
                                                             }`}
                                                         onClick={() => {
                                                             const current = (currentAnswer as string[]) || [];
@@ -469,8 +485,9 @@ const RiskAssessmentModal = ({ isOpen, onOpenChange }: RiskAssessmentModalProps)
                                         Back
                                     </Button>
                                     {currentQuestionData.type !== 'radio' && (
-                                        <Button onClick={handleNext} disabled={!currentAnswer || (Array.isArray(currentAnswer) && currentAnswer.length === 0)}>
-                                            Next <ArrowRight className="ml-2 w-4 h-4" />
+                                        <Button variant="shimmer" size="sm" onClick={handleNext} disabled={!currentAnswer || (Array.isArray(currentAnswer) && currentAnswer.length === 0)} className="gap-1.5">
+                                            <span>Next</span>
+                                            <ArrowRight className="size-4" />
                                         </Button>
                                     )}
                                 </div>
@@ -518,7 +535,10 @@ const RiskAssessmentModal = ({ isOpen, onOpenChange }: RiskAssessmentModalProps)
                                             className="h-12 bg-slate-50 dark:bg-slate-800"
                                         />
                                     </div>
-                                    <Button type="submit" size="lg" disabled={isSubmitting} className="w-full h-12 text-lg font-bold bg-secondary hover:bg-secondary-light">
+                                    <p className="text-[11px] text-muted-foreground text-center leading-normal">
+                                        Your details are protected under DPDP guidelines and will strictly be used to deliver your risk report and educational materials. No spam, ever.
+                                    </p>
+                                    <Button variant="shimmer" type="submit" size="lg" disabled={isSubmitting} className="w-full">
                                         {isSubmitting ? <Loader2 className="animate-spin mr-2" /> : 'Get My Risk Profile'}
                                     </Button>
                                 </form>
@@ -532,7 +552,7 @@ const RiskAssessmentModal = ({ isOpen, onOpenChange }: RiskAssessmentModalProps)
                                 animate={{ opacity: 1, scale: 1 }}
                                 className="text-center space-y-6 py-4"
                             >
-                                <div className="mx-auto w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                                <div className="mx-auto size-20 bg-emerald-50 border border-emerald-200 rounded-full flex items-center justify-center mb-4 text-emerald-600">
                                     <div className="relative">
                                         <CheckCircle className="w-12 h-12 text-green-600" />
                                         <motion.div
@@ -545,8 +565,8 @@ const RiskAssessmentModal = ({ isOpen, onOpenChange }: RiskAssessmentModalProps)
                                 </div>
 
                                 <div className="space-y-2">
-                                    <h2 className="text-3xl font-bold text-primary">You are a {riskResult.category} Investor</h2>
-                                    <p className="text-xl font-semibold text-secondary">{riskResult.score}/40 Risk Score</p>
+                                    <h2 className="text-2xl sm:text-3xl font-bold text-foreground">You are a {riskResult.category} Investor</h2>
+                                    <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold">{riskResult.score}/40 Risk Score</div>
                                 </div>
 
                                 <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-xl text-left border">
@@ -555,11 +575,15 @@ const RiskAssessmentModal = ({ isOpen, onOpenChange }: RiskAssessmentModalProps)
                                 </div>
 
                                 <Button
+                                    variant="shimmer"
                                     size="lg"
-                                    className="w-full h-14 bg-secondary hover:bg-secondary-light font-bold text-lg"
-                                    onClick={() => onOpenChange(false)}
+                                    className="w-full"
+                                    onClick={() => {
+                                        window.open(`https://wa.me/919769584066?text=${encodeURIComponent(`Hi Hasan, I completed the Risk Assessment on Merchant Wealth. My score is ${riskResult.score}/40 (${riskResult.category} Investor). I'd like to understand suitable mutual fund asset allocation frameworks.`)}`, '_blank');
+                                        onOpenChange(false);
+                                    }}
                                 >
-                                    <a href="/auth">Join Merchant Wealth</a>
+                                    Discuss Result on WhatsApp
                                 </Button>
                             </motion.div>
                         )}

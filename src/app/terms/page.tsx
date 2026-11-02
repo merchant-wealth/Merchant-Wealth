@@ -5,7 +5,10 @@ import Footer from '@/components/layout/Footer';
 
 export const metadata: Metadata = {
     title: 'Terms of Service | Merchant Wealth',
-    description: 'Terms of Service for using Merchant Wealth.',
+    description: 'Terms of Service for using Merchant Wealth - an AMFI-Registered Mutual Fund Distributor (ARN-347114).',
+    alternates: {
+        canonical: 'https://merchantwealth.in/terms',
+    },
 };
 
 export default function TermsOfService() {

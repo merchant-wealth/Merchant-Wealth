@@ -2,9 +2,9 @@ import BlogPage from "@/views/BlogPage";
 
 export const metadata = {
     title: "Blog | Merchant Wealth Insights",
-    description: "Stay updated with the latest trends in wealth management, financial planning, and global markets.",
+    description: "Educational insights on mutual fund investing, SIP strategies, category comparisons, and financial literacy by Hasan Merchant (ARN-347114).",
     alternates: {
-        canonical: 'https://merchant-wealth.com/blog',
+        canonical: 'https://merchantwealth.in/blog',
     },
 };
 

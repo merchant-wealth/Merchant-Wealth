@@ -317,7 +317,7 @@ export function ScreenerWidget() {
                     {/* Action Button & Results Dialog */}
                     <div className="flex justify-between items-center pt-4 border-t border-slate-200/50 mt-4">
                         <div className="flex items-center gap-3">
-                            <Button variant="ghost" size="sm" onClick={resetFilters} className="text-slate-500 hover:text-destructive hover:bg-destructive/5 rounded-full px-4 h-9 text-xs font-semibold tracking-wide">
+                            <Button variant="ghost" size="sm" onClick={resetFilters} className="text-slate-500 hover:text-destructive hover:bg-destructive/5 text-xs font-semibold tracking-wide">
                                 Reset Filters
                             </Button>
                             {lastUpdated && (

@@ -34,3 +34,6 @@ dist/
 # Clutter
 build_log*.txt
 test-hash.html
+
+.agents/
+skills-lock.json

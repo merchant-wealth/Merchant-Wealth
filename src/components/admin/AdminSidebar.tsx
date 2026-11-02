@@ -10,7 +10,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { User, LogOut, ChevronsUpDown, LayoutDashboard, FileText, Target, Users, Settings, MessageSquare, Mail } from "lucide-react";
+import { User, LogOut, ChevronsUpDown, LayoutDashboard, FileText, Target, Users, Settings, MessageSquare, Mail, Sparkles } from "lucide-react";
 import {
     Sidebar,
     SidebarContent,
@@ -24,7 +24,7 @@ import {
     SidebarFooter,
 } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
-import { useAdminAuth } from "@/contexts/AdminAuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
@@ -35,7 +35,7 @@ interface AdminSidebarProps {
 }
 
 const AdminSidebar = ({ activeTab, setActiveTab }: AdminSidebarProps) => {
-    const { user, logout } = useAdminAuth();
+    const { user, profile, signOut } = useAuth();
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -45,7 +45,7 @@ const AdminSidebar = ({ activeTab, setActiveTab }: AdminSidebarProps) => {
     const effectiveActiveTab = activeTab || searchParams.get('tab') || (pathname.includes('/blogs') ? 'blogs' : 'overview');
 
     const handleLogout = async () => {
-        await logout();
+        await signOut();
         router.push('/auth');
     };
 
@@ -163,6 +163,22 @@ const AdminSidebar = ({ activeTab, setActiveTab }: AdminSidebarProps) => {
                                     </div>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton
+                                    asChild
+                                    tooltip="Design System & UI Components"
+                                >
+                                    <a href="/design-system" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between w-full">
+                                        <div className="flex items-center gap-2">
+                                            <Sparkles className="size-4 text-secondary" />
+                                            <span>Design System</span>
+                                        </div>
+                                        <Badge variant="secondary" className="text-[10px] py-0 px-1.5">
+                                            Showcase
+                                        </Badge>
+                                    </a>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
                         </SidebarMenu>
                     </SidebarGroupContent>
                 </SidebarGroup>
@@ -179,12 +195,12 @@ const AdminSidebar = ({ activeTab, setActiveTab }: AdminSidebarProps) => {
                                 >
                                     <Avatar className="h-8 w-8 rounded-lg">
                                         <AvatarFallback className="rounded-lg">
-                                            {user?.username?.substring(0, 2)?.toUpperCase() || 'AD'}
+                                            {profile?.full_name?.substring(0, 2)?.toUpperCase() || 'AD'}
                                         </AvatarFallback>
                                     </Avatar>
                                     <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-                                        <span className="truncate font-semibold">{user?.username}</span>
-                                        <span className="truncate text-xs">Administrator</span>
+                                        <span className="truncate font-semibold">{profile?.full_name || 'Admin'}</span>
+                                        <span className="truncate text-xs text-muted-foreground">{user?.email || 'admin@merchantwealth.in'}</span>
                                     </div>
                                     <ChevronsUpDown className="ml-auto h-4 w-4 shrink-0 group-data-[collapsible=icon]:hidden" />
                                 </SidebarMenuButton>
@@ -199,12 +215,12 @@ const AdminSidebar = ({ activeTab, setActiveTab }: AdminSidebarProps) => {
                                     <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                                         <Avatar className="h-8 w-8 rounded-lg">
                                             <AvatarFallback className="rounded-lg">
-                                                {user?.username?.substring(0, 2)?.toUpperCase() || 'AD'}
+                                                {profile?.full_name?.substring(0, 2)?.toUpperCase() || 'AD'}
                                             </AvatarFallback>
                                         </Avatar>
                                         <div className="grid flex-1 text-left text-sm leading-tight">
-                                            <span className="truncate font-semibold">{user?.username}</span>
-                                            <span className="truncate text-xs">Administrator</span>
+                                            <span className="truncate font-semibold">{profile?.full_name || 'Admin'}</span>
+                                            <span className="truncate text-xs text-muted-foreground">{user?.email || 'admin@merchantwealth.in'}</span>
                                         </div>
                                     </div>
                                 </DropdownMenuLabel>

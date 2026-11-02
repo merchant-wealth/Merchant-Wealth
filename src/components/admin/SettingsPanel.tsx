@@ -6,17 +6,17 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import { useAdminAuth } from '@/contexts/AdminAuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { Settings, User, Lock, Bell, Database } from 'lucide-react';
 
 const SettingsPanel = () => {
-  const { user, logout } = useAdminAuth();
+  const { user, profile, signOut } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
 
   // Form states
   const [profileSettings, setProfileSettings] = useState({
-    username: user?.username || '',
+    username: profile?.full_name || user?.email || '',
     currentPassword: '',
     newPassword: '',
     confirmPassword: ''
@@ -75,7 +75,7 @@ const SettingsPanel = () => {
   };
 
   const handleLogout = async () => {
-    await logout();
+    await signOut();
     toast({
       title: 'Success',
       description: 'Logged out successfully'

@@ -22,9 +22,11 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				sans: ['Satoshi', 'sans-serif'],
-				poppins: ['Satoshi', 'sans-serif'], // Force Satoshi
-				inter: ['Satoshi', 'sans-serif']    // Force Satoshi
+				sans: ['Satoshi', 'var(--font-sans)', 'system-ui', 'sans-serif'],
+				heading: ['Satoshi', 'sans-serif'],
+				display: ['Satoshi', 'sans-serif'],
+				poppins: ['Satoshi', 'sans-serif'],
+				inter: ['Satoshi', 'sans-serif']
 			},
 			colors: {
 				border: 'hsl(var(--border))',
@@ -79,6 +81,13 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
+				},
+				chart: {
+					'1': 'hsl(var(--chart-1))',
+					'2': 'hsl(var(--chart-2))',
+					'3': 'hsl(var(--chart-3))',
+					'4': 'hsl(var(--chart-4))',
+					'5': 'hsl(var(--chart-5))'
 				}
 			},
 			backgroundImage: {

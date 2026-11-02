@@ -12,16 +12,16 @@ const Footer = () => {
   const [isNewsletterOpen, setIsNewsletterOpen] = useState(false);
 
   const quickLinks = [
-    { name: "Home", href: "#home" },
-    { name: "Services", href: "#services" },
+    { name: "Home", href: "/#home" },
+    { name: "Services", href: "/#services" },
 
     { name: "Blog", href: "/blog" },
-    { name: "Contact", href: "#contact" },
+    { name: "Contact", href: "/#contact" },
   ];
 
   const services = [
-    { name: "Mutual Fund Reviews", href: "#services" },
-    { name: "Goal-Based Planning", href: "#services" },
+    { name: "Mutual Fund Reviews", href: "/#services" },
+    { name: "Goal-Based SIP Structuring", href: "/#services" },
 
   ];
 
@@ -68,8 +68,8 @@ const Footer = () => {
             </div>
 
             <p className="text-slate-400 mb-8 leading-relaxed text-sm max-w-sm">
-              Simplifying mutual funds and empowering investors with transparent,
-              professional financial planning services. Your journey to wealth creation starts here.
+              Simplifying mutual funds and empowering investors with transparent financial education and mutual fund distribution services.
+              Your journey to wealth creation starts here.
             </p>
 
             {/* Contact Information */}
@@ -128,11 +128,11 @@ const Footer = () => {
             <h3 className="font-poppins font-semibold text-lg mb-6 text-white">Stay Connected</h3>
 
             <p className="text-slate-400 text-sm mb-6 leading-relaxed">
-              Get weekly market insights and investment tips delivered to your inbox. No spam, ever.
+              Get weekly market insights and financial education delivered to your inbox. No spam, ever.
             </p>
 
             <Button
-              className="mb-8 w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium h-11 border-none"
+              className="mb-8 w-full"
               onClick={() => setIsNewsletterOpen(true)}
             >
               Merchant Wealth Letter
@@ -163,7 +163,7 @@ const Footer = () => {
           <div className="flex flex-col lg:flex-row justify-between items-center space-y-4 lg:space-y-0 text-center lg:text-left">
             {/* Copyright */}
             <div className="text-slate-500 text-sm">
-              © {currentYear} Merchant Wealth. All rights reserved. <span className="text-slate-600 px-2">|</span> ARN-347114
+              © {currentYear} Merchant Wealth. All rights reserved. <span className="text-slate-600 px-2">|</span> AMFI-Registered Mutual Fund Distributor (ARN-347114) | Name: Hasan Merchant <span className="text-slate-600 px-2">|</span> <a href="https://www.amfiindia.com/locate-your-nearest-mutual-fund-distributor-agent" target="_blank" rel="noopener noreferrer" className="underline hover:text-emerald-400">Verify on AMFI</a>
             </div>
 
             {/* Legal Links */}
@@ -184,8 +184,8 @@ const Footer = () => {
           <div className="mt-8 pt-8 border-t border-slate-800/50">
             <p className="text-slate-600 text-xs leading-relaxed text-center max-w-4xl mx-auto">
               <strong>Disclaimer:</strong> Mutual Fund investments are subject to market risks. Please read all scheme related documents carefully before investing.
-              Past performance is not indicative of future returns. Merchant Wealth provides financial planning and advisory services.
-              This website is for informational purposes only and should not be construed as investment advice.
+              Past performance is not indicative of future returns. Merchant Wealth provides financial education and mutual fund distribution services.
+              This website is for informational and educational purposes only and should not be construed as investment advice.
             </p>
           </div>
         </div>

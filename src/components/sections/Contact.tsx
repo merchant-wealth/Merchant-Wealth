@@ -7,7 +7,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Mail, Phone, MapPin, MessageCircle, Loader2, ArrowRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Mail, 
+  Phone, 
+  MapPin, 
+  MessageSquare, 
+  Loader2, 
+  ArrowRight, 
+  CheckCircle2, 
+  Clock, 
+  ShieldCheck, 
+  ExternalLink,
+  Sparkles
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { submitContactForm } from "@/app/actions/contact";
 
@@ -15,16 +28,25 @@ interface ContactProps {
   onNewsletterClick?: () => void;
 }
 
-const Contact = ({ onNewsletterClick }: ContactProps) => {
+const QUICK_TOPICS = [
+  "Goal-Based SIP Planning",
+  "Portfolio Review & Overlap",
+  "Tax Saving (ELSS)",
+  "Retirement & FIRE Corpus",
+  "General Mutual Fund Query",
+];
+
+export default function Contact({ onNewsletterClick }: ContactProps) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
     subject: "",
     message: "",
-    preferredContact: "",
+    preferredContact: "email",
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const { toast } = useToast();
 
@@ -32,40 +54,55 @@ const Contact = ({ onNewsletterClick }: ContactProps) => {
     e.preventDefault();
     if (isLoading) return;
 
+    if (
+      !formData.name.trim() ||
+      !formData.email.trim() ||
+      !formData.phone.trim() ||
+      !formData.subject.trim() ||
+      !formData.message.trim()
+    ) {
+      toast({
+        title: "Missing Required Fields",
+        description: "Please fill out your name, email, phone number, subject, and message.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsLoading(true);
 
     try {
       const result = await submitContactForm({
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        subject: formData.subject,
-        message: formData.message,
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        subject: formData.subject.trim(),
+        message: formData.message.trim(),
         preferredContact: formData.preferredContact,
       });
 
       if (!result.success) throw new Error(result.error);
 
+      setIsSubmitted(true);
       toast({
         title: "Message Sent Successfully!",
-        description: "We'll get back to you within 24 hours.",
+        description: "Hasan Merchant will get back to you within 24 hours.",
       });
 
-      // Reset form
+      // Reset form fields
       setFormData({
         name: "",
         email: "",
         phone: "",
         subject: "",
         message: "",
-        preferredContact: "",
+        preferredContact: "email",
       });
-
     } catch (error: any) {
-      console.error('Error sending contact form:', error);
+      console.error("Error sending contact form:", error);
       toast({
         title: "Failed to Send Message",
-        description: "Please try again or contact us directly.",
+        description: error?.message || "Please try again or reach out directly on WhatsApp.",
         variant: "destructive",
       });
     } finally {
@@ -74,203 +111,363 @@ const Contact = ({ onNewsletterClick }: ContactProps) => {
   };
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleTopicSelect = (topic: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      subject: topic,
+      message: prev.message ? prev.message : `Hi Hasan, I'd like to discuss ${topic.toLowerCase()} for my investments.`,
+    }));
   };
 
   return (
-    <section id="contact" className="py-20 relative overflow-hidden">
-      {/* Background Decor */}
-      <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-transparent to-muted/20 -z-10" />
+    <section id="contact" className="py-16 md:py-24 relative overflow-hidden bg-background">
+      {/* Background Accent Gradients */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-emerald-500/10 via-teal-500/5 to-transparent blur-3xl pointer-events-none -z-10" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center px-4 py-2 rounded-full bg-primary/5 border border-primary/10 text-primary font-medium text-sm mb-6">
-            <MessageCircle className="w-4 h-4 mr-2" />
-            Get In Touch
-          </div>
+        {/* Header */}
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <Badge
+            variant="outline"
+            className="mb-4 py-1.5 px-4 rounded-full border-emerald-500/20 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-medium text-xs tracking-wide shadow-xs"
+          >
+            <MessageSquare className="w-3.5 h-3.5 mr-1.5 text-emerald-600 dark:text-emerald-400" />
+            Direct Communication & Guidance
+          </Badge>
 
-          <h2 className="text-4xl md:text-5xl font-poppins font-bold text-primary mb-6">
-            Ready to Start <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">Investing?</span>
-          </h2>
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground mb-5 font-poppins">
+            Start a Conversation on{" "}
+            <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 bg-clip-text text-transparent">
+              Your Wealth
+            </span>
+          </h1>
 
-          <p className="text-lg text-muted-foreground max-w-3xl mx-auto mb-12">
-            Schedule a consultation with our financial experts or reach out with any questions.
-            We're here to help you make informed investment decisions.
+          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
+            Have questions about disciplined SIPs, scheme selection, or portfolio allocation? Speak directly with{" "}
+            <span className="font-semibold text-foreground">Hasan Merchant</span>, AMFI-Registered Mutual Fund Distributor. No sales pressure, just transparent guidance.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Contact Information */}
-          <div className="lg:col-span-1 space-y-6">
-            {[
-              { icon: Mail, title: "Email Us", content: "hasanmerchant@merchantwealth.in", color: "primary" },
-              { icon: Phone, title: "Call Us", content: "+91 97695 84066", color: "secondary" },
-              { icon: MapPin, title: "Visit Us", content: "Mumbai, Maharashtra", color: "primary" }
-            ].map((item, idx) => (
-              <Card key={idx} className="group hover:shadow-lg transition-all duration-300 border-border/50 bg-background/50 backdrop-blur-sm rounded-2xl overflow-hidden">
-                <CardContent className="p-6">
-                  <div className="flex items-start space-x-4">
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors duration-300 bg-${item.color}/10 group-hover:bg-${item.color}/20`}>
-                      <item.icon className={`w-6 h-6 text-${item.color}`} />
+        {/* Grid Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Column: Direct Contact & Regulatory Info (5 cols) */}
+          <div className="lg:col-span-5 space-y-6">
+            {/* Contact Cards */}
+            <div className="space-y-4">
+              {/* Email Card */}
+              <a
+                href="mailto:hasanmerchant@merchantwealth.in"
+                className="block group"
+              >
+                <Card className="border border-border/60 hover:border-emerald-500/40 bg-card hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 transition-all duration-300 rounded-2xl shadow-xs">
+                  <CardContent className="p-5 flex items-center space-x-4">
+                    <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 group-hover:scale-105 transition-transform">
+                      <Mail className="w-5 h-5" />
                     </div>
-                    <div>
-                      <h4 className="font-poppins font-semibold text-primary mb-1">{item.title}</h4>
-                      <p className="text-muted-foreground text-sm font-medium">{item.content}</p>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-semibold text-foreground">Email Directly</h4>
+                        <ExternalLink className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
+                      <p className="text-sm text-muted-foreground truncate font-mono mt-0.5">hasanmerchant@merchantwealth.in</p>
                     </div>
+                  </CardContent>
+                </Card>
+              </a>
+
+              {/* Phone Card */}
+              <a
+                href="tel:+919769584066"
+                className="block group"
+              >
+                <Card className="border border-border/60 hover:border-teal-500/40 bg-card hover:bg-teal-50/20 dark:hover:bg-teal-950/20 transition-all duration-300 rounded-2xl shadow-xs">
+                  <CardContent className="p-5 flex items-center space-x-4">
+                    <div className="w-12 h-12 rounded-xl bg-teal-500/10 flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0 group-hover:scale-105 transition-transform">
+                      <Phone className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-semibold text-foreground">Call Directly</h4>
+                        <ExternalLink className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
+                      <p className="text-sm text-muted-foreground font-mono mt-0.5">+91 97695 84066</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </a>
+
+              {/* Location Card */}
+              <Card className="border border-border/60 bg-card rounded-2xl shadow-xs">
+                <CardContent className="p-5 flex items-center space-x-4">
+                  <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                    <MapPin className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h4 className="text-sm font-semibold text-foreground">Office Location</h4>
+                    <p className="text-sm text-muted-foreground mt-0.5">Mumbai, Maharashtra, India</p>
                   </div>
                 </CardContent>
               </Card>
-            ))}
+            </div>
 
-            {/* Newsletter Signup Teaser - Only if handler provided */}
+            {/* Direct WhatsApp Callout */}
+            <a
+              href="https://wa.me/919769584066?text=Hi%20Hasan%2C%20I%20would%20like%20to%20know%20more%20about%20mutual%20fund%20investments%20with%20Merchant%20Wealth."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-3 p-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition-all duration-300 shadow-md shadow-emerald-600/20 group cursor-pointer"
+            >
+              <MessageSquare className="w-5 h-5 fill-white text-emerald-600 group-hover:scale-110 transition-transform" />
+              <span>Chat Directly on WhatsApp</span>
+              <ArrowRight className="w-4 h-4 ml-auto group-hover:translate-x-1 transition-transform" />
+            </a>
+
+            {/* Regulatory & Response Commitments Card */}
+            <Card className="border border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-950/20 rounded-2xl">
+              <CardContent className="p-6 space-y-4">
+                <div className="flex items-start gap-3">
+                  <ShieldCheck className="w-5 h-5 text-emerald-700 dark:text-emerald-400 mt-0.5 shrink-0" />
+                  <div>
+                    <h4 className="text-sm font-semibold text-foreground">AMFI-Registered MFD</h4>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      ARN-347114 · Hasan Merchant. Authorized distributor across SEBI-regulated Mutual Fund houses.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Clock className="w-5 h-5 text-emerald-700 dark:text-emerald-400 mt-0.5 shrink-0" />
+                  <div>
+                    <h4 className="text-sm font-semibold text-foreground">Working Hours & SLA</h4>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Mon – Sat: 10:00 AM – 6:30 PM IST · Average inquiry response under 4 hours.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Newsletter Teaser if provided */}
             {onNewsletterClick && (
               <Card
-                className="bg-gradient-hero border-0 cursor-pointer hover:scale-105 transition-transform duration-300 rounded-2xl shadow-xl"
+                className="border border-border/60 hover:border-emerald-500/40 bg-gradient-to-br from-card to-muted/50 cursor-pointer rounded-2xl shadow-xs transition-all p-5"
                 onClick={onNewsletterClick}
               >
-                <CardContent className="p-6 text-center">
-                  <h4 className="font-poppins font-semibold text-primary-foreground mb-2">
-                    Weekly Market Insights
-                  </h4>
-                  <p className="text-primary-foreground/80 text-sm mb-4">
-                    Get expert analysis delivered to your inbox
-                  </p>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    className="rounded-full bg-background/20 hover:bg-background/30 text-primary-foreground border border-primary-foreground/20 backdrop-blur-sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onNewsletterClick();
-                    }}
-                  >
-                    Subscribe Now
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                      <h4 className="text-sm font-semibold text-foreground">Merchant Wealth Letter</h4>
+                    </div>
+                    <p className="text-xs text-muted-foreground">Monthly institutional data & market breakdowns.</p>
+                  </div>
+                  <Button variant="outline" size="sm" className="rounded-xl shrink-0">
+                    Subscribe
                   </Button>
-                </CardContent>
+                </div>
               </Card>
             )}
           </div>
 
-          {/* Contact Form */}
-          <div className="lg:col-span-2">
-            <Card className="border-dashed border-2 border-primary/20 shadow-none bg-transparent rounded-3xl overflow-hidden">
-              <CardHeader className="bg-muted/30 px-8 py-6 border-b border-dashed border-primary/10">
-                <CardTitle className="text-2xl font-poppins font-bold text-primary">
-                  Send us a Message
+          {/* Right Column: Contact Form (7 cols) */}
+          <div className="lg:col-span-7">
+            <Card className="border border-border/80 bg-card rounded-3xl shadow-xl shadow-emerald-950/5 overflow-hidden">
+              <CardHeader className="p-6 sm:p-8 border-b border-border/40 bg-muted/20">
+                <CardTitle className="text-2xl font-bold font-poppins text-foreground flex items-center justify-between">
+                  <span>Send a Message</span>
+                  <Badge variant="secondary" className="font-normal text-xs bg-muted text-muted-foreground">
+                    Direct to Hasan
+                  </Badge>
                 </CardTitle>
-                <CardDescription>
-                  Fill out the form below and we'll get back to you as soon as possible.
+                <CardDescription className="text-muted-foreground text-sm mt-1">
+                  Fill in your details below and we will prepare personalized answers tailored to your financial goals.
                 </CardDescription>
+
+                {/* Quick Topic Chips */}
+                <div className="pt-4">
+                  <p className="text-xs font-medium text-foreground/80 mb-2">Select a topic to pre-fill (optional):</p>
+                  <div className="flex flex-wrap gap-2">
+                    {QUICK_TOPICS.map((topic) => {
+                      const isSelected = formData.subject === topic;
+                      return (
+                        <button
+                          key={topic}
+                          type="button"
+                          onClick={() => handleTopicSelect(topic)}
+                          className={`text-xs px-3 py-1.5 rounded-full border transition-all text-left ${
+                            isSelected
+                              ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                              : "bg-background border-border/70 text-muted-foreground hover:text-foreground hover:border-emerald-500/40"
+                          }`}
+                        >
+                          {topic}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </CardHeader>
 
-              <CardContent className="p-8 bg-background/50 backdrop-blur-sm">
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="name" className="ml-1">Full Name</Label>
-                      <Input
-                        id="name"
-                        type="text"
-                        placeholder="Enter your full name"
-                        value={formData.name}
-                        onChange={(e) => handleInputChange("name", e.target.value)}
-                        required
-                        className="rounded-2xl border-muted-foreground/20 focus:border-primary/50 focus:ring-primary/20 h-12 bg-background"
-                      />
+              <CardContent className="p-6 sm:p-8">
+                {isSubmitted ? (
+                  <div className="py-12 text-center space-y-4">
+                    <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
+                      <CheckCircle2 className="w-8 h-8" />
                     </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="email" className="ml-1">Email Address</Label>
-                      <Input
-                        id="email"
-                        type="email"
-                        placeholder="your.email@example.com"
-                        value={formData.email}
-                        onChange={(e) => handleInputChange("email", e.target.value)}
-                        required
-                        className="rounded-2xl border-muted-foreground/20 focus:border-primary/50 focus:ring-primary/20 h-12 bg-background"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="phone" className="ml-1">Phone Number</Label>
-                      <Input
-                        id="phone"
-                        type="tel"
-                        placeholder="+91 12345 67890"
-                        value={formData.phone}
-                        onChange={(e) => handleInputChange("phone", e.target.value)}
-                        className="rounded-2xl border-muted-foreground/20 focus:border-primary/50 focus:ring-primary/20 h-12 bg-background"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="preferredContact" className="ml-1">Preferred Contact</Label>
-                      <Select
-                        value={formData.preferredContact}
-                        onValueChange={(value) => handleInputChange("preferredContact", value)}
+                    <h3 className="text-xl font-bold text-foreground">Thank You! Message Sent</h3>
+                    <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                      Your inquiry has been received. Hasan Merchant will review your information and reply via your preferred contact channel shortly.
+                    </p>
+                    <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+                      <Button
+                        variant="outline"
+                        onClick={() => setIsSubmitted(false)}
+                        className="rounded-xl text-sm"
                       >
-                        <SelectTrigger className="rounded-2xl border-muted-foreground/20 focus:border-primary/50 focus:ring-primary/20 h-12 bg-background">
-                          <SelectValue placeholder="Select preference" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-xl">
-                          <SelectItem value="email">Email</SelectItem>
-                          <SelectItem value="phone">Phone Call</SelectItem>
-                          <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                          <SelectItem value="telegram">Telegram</SelectItem>
-                        </SelectContent>
-                      </Select>
+                        Send Another Inquiry
+                      </Button>
+                      <a
+                        href="https://wa.me/919769584066?text=Hi%20Hasan%2C%20I%20just%20submitted%20the%20contact%20form%20on%20Merchant%20Wealth."
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Button variant="default" className="rounded-xl text-sm bg-emerald-600 hover:bg-emerald-500 text-white">
+                          Notify via WhatsApp
+                        </Button>
+                      </a>
                     </div>
                   </div>
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div className="space-y-2">
+                        <Label htmlFor="name" className="text-sm font-medium text-foreground">
+                          Full Name <span className="text-emerald-600">*</span>
+                        </Label>
+                        <Input
+                          id="name"
+                          type="text"
+                          placeholder="e.g. Rahul Sharma"
+                          value={formData.name}
+                          onChange={(e) => handleInputChange("name", e.target.value)}
+                          required
+                          className="rounded-xl h-11 border-border/80 focus:border-emerald-500 focus:ring-emerald-500/20 bg-background"
+                        />
+                      </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="subject" className="ml-1">Subject</Label>
-                    <Input
-                      id="subject"
-                      type="text"
-                      placeholder="What can we help you with?"
-                      value={formData.subject}
-                      onChange={(e) => handleInputChange("subject", e.target.value)}
-                      required
-                      className="rounded-2xl border-muted-foreground/20 focus:border-primary/50 focus:ring-primary/20 h-12 bg-background"
-                    />
-                  </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="email" className="text-sm font-medium text-foreground">
+                          Email Address <span className="text-emerald-600">*</span>
+                        </Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          placeholder="rahul@example.com"
+                          value={formData.email}
+                          onChange={(e) => handleInputChange("email", e.target.value)}
+                          required
+                          className="rounded-xl h-11 border-border/80 focus:border-emerald-500 focus:ring-emerald-500/20 bg-background"
+                        />
+                      </div>
+                    </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="message" className="ml-1">Message</Label>
-                    <Textarea
-                      id="message"
-                      placeholder="Tell us more about your investment goals or questions..."
-                      value={formData.message}
-                      onChange={(e) => handleInputChange("message", e.target.value)}
-                      required
-                      rows={5}
-                      className="rounded-3xl border-muted-foreground/20 focus:border-primary/50 focus:ring-primary/20 bg-background resize-none py-4 px-4"
-                    />
-                  </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div className="space-y-2">
+                        <Label htmlFor="phone" className="text-sm font-medium text-foreground">
+                          Phone Number <span className="text-emerald-600">*</span>
+                        </Label>
+                        <Input
+                          id="phone"
+                          type="tel"
+                          placeholder="+91 98765 43210"
+                          value={formData.phone}
+                          onChange={(e) => handleInputChange("phone", e.target.value)}
+                          required
+                          className="rounded-xl h-11 border-border/80 focus:border-emerald-500 focus:ring-emerald-500/20 bg-background"
+                        />
+                      </div>
 
-                  <Button
-                    type="submit"
-                    size="lg"
-                    disabled={isLoading}
-                    variant="expandIcon"
-                    Icon={ArrowRight}
-                    iconPlacement="right"
-                    className="w-full rounded-full h-12 text-base font-semibold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all disabled:opacity-70"
-                  >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="mr-2 w-4 h-4 animate-spin" />
-                        Sending...
-                      </>
-                    ) : (
-                      "Send Message"
-                    )}
-                  </Button>
-                </form>
+                      <div className="space-y-2">
+                        <Label htmlFor="preferredContact" className="text-sm font-medium text-foreground">
+                          Preferred Reply Channel
+                        </Label>
+                        <Select
+                          value={formData.preferredContact}
+                          onValueChange={(value) => handleInputChange("preferredContact", value)}
+                        >
+                          <SelectTrigger className="rounded-xl h-11 border-border/80 focus:border-emerald-500 focus:ring-emerald-500/20 bg-background">
+                            <SelectValue placeholder="Select channel" />
+                          </SelectTrigger>
+                          <SelectContent className="rounded-xl">
+                            <SelectItem value="email">Email</SelectItem>
+                            <SelectItem value="whatsapp">WhatsApp</SelectItem>
+                            <SelectItem value="phone">Phone Call</SelectItem>
+                            <SelectItem value="telegram">Telegram</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="subject" className="text-sm font-medium text-foreground">
+                        Subject <span className="text-emerald-600">*</span>
+                      </Label>
+                      <Input
+                        id="subject"
+                        type="text"
+                        placeholder="e.g. Planning a ₹25,000 monthly SIP allocation"
+                        value={formData.subject}
+                        onChange={(e) => handleInputChange("subject", e.target.value)}
+                        required
+                        className="rounded-xl h-11 border-border/80 focus:border-emerald-500 focus:ring-emerald-500/20 bg-background"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="message" className="text-sm font-medium text-foreground">
+                        Your Message <span className="text-emerald-600">*</span>
+                      </Label>
+                      <Textarea
+                        id="message"
+                        placeholder="Tell us about your current investment horizon, risk preference, or specific questions..."
+                        value={formData.message}
+                        onChange={(e) => handleInputChange("message", e.target.value)}
+                        required
+                        rows={4}
+                        className="rounded-2xl border-border/80 focus:border-emerald-500 focus:ring-emerald-500/20 bg-background resize-none py-3 px-3.5"
+                      />
+                    </div>
+
+                    <Button
+                      variant="shimmer"
+                      type="submit"
+                      size="lg"
+                      disabled={isLoading}
+                      className="w-full h-12 rounded-xl text-base font-semibold shadow-md"
+                    >
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="mr-2 w-4 h-4 animate-spin" />
+                          Sending Your Message...
+                        </>
+                      ) : (
+                        <>
+                          Send Message to Hasan
+                          <ArrowRight className="w-4 h-4 ml-2" />
+                        </>
+                      )}
+                    </Button>
+
+                    <div className="pt-2 text-center">
+                      <p className="text-[11px] text-muted-foreground leading-normal">
+                        🔒 <span className="font-semibold text-foreground/80">DPDP Compliance</span>: Your contact details are stored securely and never shared with third parties. Used strictly for responding to your inquiry.
+                      </p>
+                    </div>
+                  </form>
+                )}
               </CardContent>
             </Card>
           </div>
@@ -278,6 +475,4 @@ const Contact = ({ onNewsletterClick }: ContactProps) => {
       </div>
     </section>
   );
-};
-
-export default Contact;
+}

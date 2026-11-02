@@ -7,36 +7,42 @@ import CTA from '@/components/sections/CTA';
 import Footer from '@/components/layout/Footer';
 import { supabase } from "@/integrations/supabase/client";
 
-export const revalidate = 0; // Disable caching for immediate updates
+export const revalidate = 60; // ISR cache with background revalidation for maximum speed
 
 export const metadata = {
-    title: "Merchant Wealth | Redefining Financial Freedom & Legacy",
-    description: "Welcome to Merchant Wealth. We provide tailored financial solutions, risk assessment, and strategic investment planning to secure your future.",
+    title: "Merchant Wealth | AMFI-Registered Mutual Fund Distributor",
+    description: "Simplifying mutual funds and empowering investors with transparent financial education, disciplined SIP structuring, and AMFI-registered mutual fund distribution.",
     alternates: {
-        canonical: 'https://merchant-wealth.com',
+        canonical: 'https://merchantwealth.in',
     },
 };
 
 async function getLatestBlogs() {
-    const { data } = await supabase
-        .from('blogs')
-        .select(`
-      id,
-      title,
-      slug,
-      thumbnail_url,
-      short_description,
-      published_at,
-      author_username
-    `)
-        .eq('is_published', true)
-        .order('published_at', { ascending: false })
-        .limit(4);
+    try {
+        const { data, error } = await supabase
+            .from('blogs')
+            .select(`
+          id,
+          title,
+          slug,
+          thumbnail_url,
+          short_description,
+          published_at,
+          author_username
+        `)
+            .eq('is_published', true)
+            .order('published_at', { ascending: false })
+            .limit(3);
 
-    return (data || []).map(blog => ({
-        ...blog,
-        published_at: blog.published_at || new Date().toISOString()
-    }));
+        if (error || !data) return [];
+        return data.map(blog => ({
+            ...blog,
+            published_at: blog.published_at || new Date().toISOString()
+        }));
+    } catch (err) {
+        console.error("Error fetching latest blogs on homepage:", err);
+        return [];
+    }
 }
 
 export default async function HomePage() {

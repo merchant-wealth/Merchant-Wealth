@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardSkeleton } from "@/components/dashboard-skeleton";
 import { useRouter } from "next/navigation";
@@ -7,7 +7,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
-import { Target, TrendingUp, FileText, AlertCircle, Download, RefreshCw, ShieldCheck, Wallet, ArrowUpRight, Calendar, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+import { format } from "date-fns";
+import { Target, TrendingUp, FileText, AlertCircle, Download, RefreshCw, ShieldCheck, Wallet, ArrowUpRight, Calendar, ArrowRight, BookOpen, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   SidebarTrigger,
@@ -58,6 +61,15 @@ interface RiskAssessment {
   created_at: string;
 }
 
+interface RecentBlog {
+  id: string;
+  title: string;
+  slug: string;
+  thumbnail_url?: string | null;
+  short_description?: string | null;
+  published_at?: string | null;
+}
+
 export default function ClientDashboard() {
   const { user, loading } = useAuth();
   const { toast } = useToast();
@@ -68,6 +80,8 @@ export default function ClientDashboard() {
   const [riskProfile, setRiskProfile] = useState<RiskAssessment | null>(null);
   const [dashboardLoading, setDashboardLoading] = useState(true);
   const [isRiskModalOpen, setIsRiskModalOpen] = useState(false);
+  const [recentBlogs, setRecentBlogs] = useState<RecentBlog[]>([]);
+  const hasLoadedRef = useRef(false);
 
   // Hook 1: Redirect
   useEffect(() => {
@@ -81,74 +95,85 @@ export default function ClientDashboard() {
   }, [user, loading, router]);
 
   // Hook 2: Load Data
-  const loadDashboardData = useCallback(async () => {
+  const loadDashboardData = useCallback(async (isSilent = false) => {
     if (!user) return;
 
     try {
-      setDashboardLoading(true);
+      if (!isSilent && !hasLoadedRef.current) {
+        setDashboardLoading(true);
+      }
 
-      // Execute all fetches in parallel
-      const [
-        { data: goalsData, error: goalsError },
-        { data: recommendationsData, error: recommendationsError },
-        { data: reviewsData, error: reviewsError },
-        { data: riskData, error: riskError }
-      ] = await Promise.all([
-        // Load goals
+      // Auto-sync any pending risk assessment taken before authentication
+      if (typeof window !== 'undefined') {
+        const pendingRisk = localStorage.getItem('pending_risk_assessment');
+        if (pendingRisk) {
+          try {
+            const parsed = JSON.parse(pendingRisk);
+            await supabase.from('risk_assessments').insert({
+              ...parsed,
+              user_id: user.id
+            });
+            localStorage.removeItem('pending_risk_assessment');
+          } catch (e) {
+            console.error('Error auto-syncing pending risk assessment:', e);
+          }
+        }
+      }
+      const [goalsRes, recsRes, reviewsRes, riskRes, blogsRes] = await Promise.allSettled([
         supabase
           .from('client_goals')
           .select('*')
           .eq('user_id', user.id)
           .order('created_at', { ascending: false }),
-
-        // Load recommendations
         supabase
           .from('client_recommendations')
           .select('*')
           .eq('user_id', user.id)
           .eq('is_active', true)
           .order('priority', { ascending: true }),
-
-        // Load yearly reviews
         supabase
           .from('yearly_reviews')
           .select('*')
           .eq('user_id', user.id)
           .order('review_year', { ascending: false }),
-
-        // Load latest risk assessment - ensuring fresh data
         supabase
           .from('risk_assessments')
           .select('*')
           .eq('user_id', user.id)
           .order('created_at', { ascending: false })
           .limit(1)
-          .maybeSingle()
+          .maybeSingle(),
+        supabase
+          .from('blogs')
+          .select('id, title, slug, thumbnail_url, short_description, published_at')
+          .eq('is_published', true)
+          .order('published_at', { ascending: false })
+          .limit(3)
       ]);
 
-      if (goalsError) throw goalsError;
-      setGoals(goalsData || []);
+      if (goalsRes.status === 'fulfilled' && goalsRes.value.data) {
+        setGoals(goalsRes.value.data);
+      }
+      if (recsRes.status === 'fulfilled' && recsRes.value.data) {
+        setRecommendations(recsRes.value.data);
+      }
+      if (reviewsRes.status === 'fulfilled' && reviewsRes.value.data) {
+        setReviews(reviewsRes.value.data);
+      }
+      if (riskRes.status === 'fulfilled' && riskRes.value.data) {
+        setRiskProfile(riskRes.value.data);
+      }
+      if (blogsRes.status === 'fulfilled' && blogsRes.value.data) {
+        setRecentBlogs(blogsRes.value.data);
+      }
 
-      if (recommendationsError) throw recommendationsError;
-      setRecommendations(recommendationsData || []);
-
-      if (reviewsError) throw reviewsError;
-      setReviews(reviewsData || []);
-
-      if (riskError && riskError.code !== 'PGRST116') throw riskError;
-      setRiskProfile(riskData);
-
+      hasLoadedRef.current = true;
     } catch (error: any) {
       console.error('Error loading dashboard data:', error);
-      toast({
-        variant: "destructive",
-        title: "Error loading dashboard",
-        description: error.message || "Failed to load data"
-      });
     } finally {
       setDashboardLoading(false);
     }
-  }, [user, toast]);
+  }, [user]);
 
   useEffect(() => {
     if (user) {
@@ -156,10 +181,12 @@ export default function ClientDashboard() {
     }
   }, [loadDashboardData, user]);
 
-  // Force refresh when window gains focus to ensure sync
+  // Silent background sync when window gains focus without flipping screen to loading state
   useEffect(() => {
     const onFocus = () => {
-      if (user) loadDashboardData();
+      if (user && hasLoadedRef.current) {
+        loadDashboardData(true);
+      }
     };
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
@@ -197,9 +224,9 @@ export default function ClientDashboard() {
   if (!user) return null;
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
-      <header className="flex h-16 shrink-0 items-center gap-2 border-b bg-card px-6 shadow-sm sticky top-0 z-10">
-        <div className="flex items-center gap-2">
+    <div className="flex-1 flex flex-col w-full">
+      <header className="flex h-16 shrink-0 items-center gap-2">
+        <div className="flex items-center gap-2 px-4">
           <SidebarTrigger className="-ml-1" />
           <Separator
             orientation="vertical"
@@ -208,30 +235,25 @@ export default function ClientDashboard() {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink href="/dashboard" className="text-muted-foreground hover:text-primary transition-colors">
+                <BreadcrumbLink href="/dashboard">
                   Merchant Wealth
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem>
-                <BreadcrumbPage className="font-semibold text-primary">Dashboard</BreadcrumbPage>
+                <BreadcrumbPage>Dashboard Overview</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
         </div>
-        <div className="ml-auto flex items-center gap-4">
-          <span className="text-sm text-muted-foreground hidden sm:inline-block">
-            {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-          </span>
-        </div>
       </header>
 
       {loading || dashboardLoading ? (
-        <div className="p-6">
+        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
           <DashboardSkeleton />
         </div>
       ) : (
-        <main className="flex-1 p-6 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
 
           {/* Welcome Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -255,8 +277,8 @@ export default function ClientDashboard() {
           </div>
 
           {/* Quick Stats Grid */}
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <Card className="shadow-sm hover:shadow-md transition-shadow border-border">
+          <div className="grid auto-rows-min gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <Card className="rounded-xl bg-muted/50 border border-border/40 shadow-none">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   Total Portfolio
@@ -271,7 +293,7 @@ export default function ClientDashboard() {
               </CardContent>
             </Card>
 
-            <Card className="shadow-sm hover:shadow-md transition-shadow border-border">
+            <Card className="rounded-xl bg-muted/50 border border-border/40 shadow-none">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   Risk Assessment
@@ -292,7 +314,7 @@ export default function ClientDashboard() {
               </CardContent>
             </Card>
 
-            <Card className="shadow-sm hover:shadow-md transition-shadow border-border">
+            <Card className="rounded-xl bg-muted/50 border border-border/40 shadow-none">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   Active Goals
@@ -307,7 +329,7 @@ export default function ClientDashboard() {
               </CardContent>
             </Card>
 
-            <Card className="shadow-sm hover:shadow-md transition-shadow border-border">
+            <Card className="rounded-xl bg-muted/50 border border-border/40 shadow-none">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   Next Review
@@ -328,15 +350,22 @@ export default function ClientDashboard() {
             <div className="lg:col-span-2 space-y-8">
 
               {/* Financial Goals */}
-              <Card className="border-border shadow-sm overflow-hidden">
-                <CardHeader>
+              <Card className="rounded-xl bg-muted/50 border border-border/40 shadow-none overflow-hidden">
+                <CardHeader className="flex flex-row items-center justify-between"><div>
                   <CardTitle className="flex items-center gap-2 text-xl">
-                    <Target className="h-5 w-5 text-primary" />
+                    <Target className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                     Financial Goals
                   </CardTitle>
                   <CardDescription>
                     Track your progress towards your life's milestones
                   </CardDescription>
+                  </div>
+                  <Link href="/dashboard/goals">
+                    <Button variant="outline" size="sm" className="rounded-xl text-xs gap-1.5 h-8 border-border/80 hover:border-emerald-500/40">
+                      Manage Goals
+                      <ArrowRight className="size-3" />
+                    </Button>
+                  </Link>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   {goals.length === 0 ? (
@@ -382,55 +411,13 @@ export default function ClientDashboard() {
                 </CardContent>
               </Card>
 
-              {/* Recommendations */}
-              <Card className="border-slate-200 shadow-sm">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-xl">
-                    <TrendingUp className="h-5 w-5 text-secondary" />
-                    Advisor Recommendations
-                  </CardTitle>
-                  <CardDescription>
-                    Personalized actions to optimize your portfolio
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {recommendations.length === 0 ? (
-                    <div className="text-center py-10 bg-muted/50 rounded-lg border border-dashed border-border">
-                      <p className="text-muted-foreground">No active recommendations at this time.</p>
-                    </div>
-                  ) : (
-                    <div className="grid gap-4">
-                      {recommendations.map((rec) => (
-                        <div key={rec.id} className="flex items-start gap-4 p-4 rounded-lg border border-border bg-card hover:bg-muted/50 transition-colors">
-                          <div className="p-2 rounded-full bg-muted mt-1">
-                            {getRecommendationIcon(rec.recommendation_type)}
-                          </div>
-                          <div className="flex-1 space-y-1">
-                            <div className="flex items-center justify-between">
-                              <p className="font-medium text-foreground">
-                                {rec.recommendation_type.charAt(0).toUpperCase() + rec.recommendation_type.slice(1)} Action
-                              </p>
-                              <Badge variant={rec.priority === 1 ? "default" : "secondary"} className="text-[10px] px-2 py-0 h-5">
-                                {rec.priority === 1 ? "High Priority" : "Normal"}
-                              </Badge>
-                            </div>
-                            <p className="text-sm text-muted-foreground leading-relaxed">
-                              {rec.recommendation_text}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
             </div>
 
             {/* Right Column (Sidebar Widgets) */}
             <div className="space-y-6">
 
               {/* Risk Profile Widget */}
-              <Card className="border-border shadow-sm bg-gradient-to-br from-card to-background">
+              <Card className="rounded-xl bg-muted/50 border border-border/40 shadow-none">
                 <CardHeader>
                   <CardTitle className="text-lg">Risk Profile</CardTitle>
                 </CardHeader>
@@ -486,7 +473,7 @@ export default function ClientDashboard() {
                         Complete your risk assessment to get a comprehensive investment strategy.
                       </p>
                       <Button
-                        className="w-full bg-secondary hover:bg-secondary-light text-secondary-foreground"
+                        className="w-full"
                         onClick={() => setIsRiskModalOpen(true)}
                       >
                         Start Assessment <ArrowRight className="ml-2 h-4 w-4" />
@@ -496,55 +483,94 @@ export default function ClientDashboard() {
                 </CardContent>
               </Card>
 
-              {/* Yearly Reviews Widget */}
-              <Card className="border-border shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center justify-between">
-                    <span>Documents</span>
-                    <FileText className="h-4 w-4 text-muted-foreground" />
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {reviews.length === 0 ? (
-                    <p className="text-sm text-muted-foreground text-center py-4">No documents available.</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {reviews.slice(0, 3).map((review) => (
-                        <div key={review.id} className="flex items-center justify-between p-3 rounded-md bg-muted/50 hover:bg-muted transition-colors">
-                          <div className="flex items-center gap-3 overflow-hidden">
-                            <div className="p-2 bg-card rounded border border-border flex-shrink-0">
-                              <FileText className="h-4 w-4 text-primary" />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-sm font-medium text-foreground truncate pr-2">{review.review_title}</p>
-                              <p className="text-xs text-muted-foreground">{review.review_year} Review</p>
-                            </div>
-                          </div>
-                          {review.pdf_url && (
-                            <a href={review.pdf_url} target="_blank" rel="noopener noreferrer" className="p-2 text-muted-foreground hover:text-primary transition-colors">
-                              <Download className="h-4 w-4" />
-                            </a>
-                          )}
-                        </div>
-                      ))}
-                      {reviews.length > 3 && (
-                        <Button variant="ghost" size="sm" className="w-full text-xs text-muted-foreground hover:text-primary mt-2">
-                          View All Documents
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
 
             </div>
           </div>
-        </main>
+
+          {/* Recent Market Insights & Blog Section */}
+          <div className="pt-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                  <BookOpen className="size-5 text-emerald-600 dark:text-emerald-400" />
+                  Recent Market Insights & Knowledge Hub
+                </h2>
+                <p className="text-xs sm:text-sm text-muted-foreground">
+                  Educational guides, category analyses, and disciplined wealth frameworks curated by Hasan Merchant.
+                </p>
+              </div>
+              <Link href="/blog">
+                <Button variant="ghost" size="sm" className="gap-1.5 text-xs text-muted-foreground hover:text-foreground">
+                  View All Articles
+                  <ArrowRight className="size-3.5" />
+                </Button>
+              </Link>
+            </div>
+
+            {recentBlogs.length === 0 ? (
+              <div className="p-8 text-center border border-border/60 rounded-2xl bg-card">
+                <p className="text-sm text-muted-foreground">No recent articles loaded.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {recentBlogs.map((blog) => (
+                  <Link
+                    key={blog.id}
+                    href={`/blog/${blog.slug}`}
+                    className="group block"
+                  >
+                    <Card className="h-full border border-border/70 hover:border-emerald-500/40 bg-card hover:bg-muted/20 transition-all duration-300 rounded-2xl overflow-hidden flex flex-col shadow-xs hover:shadow-md">
+                      <div className="relative aspect-video w-full overflow-hidden bg-muted/60">
+                        {blog.thumbnail_url ? (
+                          <Image
+                            src={blog.thumbnail_url}
+                            alt={blog.title}
+                            fill
+                            className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-emerald-500/10 text-emerald-600">
+                            <BookOpen className="size-8 opacity-40" />
+                          </div>
+                        )}
+                        {blog.published_at && (
+                          <div className="absolute top-2.5 right-2.5">
+                            <Badge variant="secondary" className="text-[10px] bg-background/90 backdrop-blur-md border border-border/50 text-foreground py-0.5 px-2">
+                              {format(new Date(blog.published_at), "MMM d, yyyy")}
+                            </Badge>
+                          </div>
+                        )}
+                      </div>
+
+                      <CardContent className="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                          <h3 className="font-semibold text-base text-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-2 leading-snug">
+                            {blog.title}
+                          </h3>
+                          {blog.short_description && (
+                            <p className="text-xs text-muted-foreground line-clamp-2 mt-2 leading-relaxed">
+                              {blog.short_description}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="pt-4 mt-4 border-t border-border/40 flex items-center justify-between text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+                          <span>Read Complete Article</span>
+                          <ArrowRight className="size-3.5 group-hover:translate-x-1 transition-transform" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       )}
 
       {/* Risk Assessment Modal */}
       <Dialog open={isRiskModalOpen} onOpenChange={setIsRiskModalOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-0">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-0 border border-border/80 shadow-2xl bg-card sm:rounded-3xl">
           <DialogTitle className="sr-only">Risk Assessment</DialogTitle>
           <RiskAssessment
             onComplete={() => {

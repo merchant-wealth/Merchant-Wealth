@@ -183,7 +183,7 @@ export default function AuthPage() {
     try {
       if (isLogin) {
         // Sign In Logic
-        const { error } = await signIn(email, password);
+        const { error, role: userRole } = await signIn(email, password);
         if (error) {
           if (error.message.includes('Invalid login credentials')) {
             setError('Invalid email or password.');
@@ -206,14 +206,19 @@ export default function AuthPage() {
           toast({ title: "Welcome back!", description: "Successfully signed in." });
 
           // Check for 2FA
-          const { data: { user } } = await supabase.auth.getUser();
-          if (user?.user_metadata?.is_2fa_enabled) {
+          const { data: { user: currentUser } } = await supabase.auth.getUser();
+          if (currentUser?.user_metadata?.is_2fa_enabled) {
             // Clear verification status on fresh login
             sessionStorage.removeItem("2fa_verified");
             setShow2FA(true);
-            send2FACode(user.email);
+            send2FACode(currentUser.email);
           } else {
-            router.push('/dashboard');
+            const redirectUrl = searchParams.get('redirect');
+            if (userRole === 'admin') {
+              router.push(redirectUrl || '/admin');
+            } else {
+              router.push(redirectUrl && !redirectUrl.startsWith('/admin') ? redirectUrl : '/dashboard');
+            }
           }
         }
       } else {
@@ -284,7 +289,14 @@ export default function AuthPage() {
       sessionStorage.setItem("2fa_verified", "true");
       toast({ title: "Verified", description: "Success" });
       setShow2FA(false);
-      router.push('/dashboard');
+
+      const { data: profile } = await supabase.from('profiles').select('*').eq('id', user?.id || '').maybeSingle();
+      const redirectUrl = searchParams.get('redirect');
+      if ((profile as any)?.role === 'admin') {
+        router.push(redirectUrl || '/admin');
+      } else {
+        router.push(redirectUrl && !redirectUrl.startsWith('/admin') ? redirectUrl : '/dashboard');
+      }
     } catch (err: any) {
       toast({ variant: "destructive", title: "Failed", description: err.message });
     } finally {

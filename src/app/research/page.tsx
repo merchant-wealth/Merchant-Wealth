@@ -2,9 +2,9 @@ import ResearchPage from "@/views/ResearchPage";
 
 export const metadata = {
     title: "Research & Insights | Merchant Wealth",
-    description: "In-depth market research, investment insights, and economic analysis from Merchant Wealth's expert team.",
+    description: "Market research, mutual fund educational insights, and economic analysis from Merchant Wealth.",
     alternates: {
-        canonical: 'https://merchant-wealth.com/research',
+        canonical: 'https://merchantwealth.in/research',
     },
 };
 

@@ -1,12 +1,9 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Shield } from "lucide-react";
+import { Shield, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { AuroraBackground } from "@/components/ui/aurora-background";
-import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 
@@ -23,102 +20,87 @@ const Hero = ({ onNewsletterClick }: { onNewsletterClick?: () => void }) => {
   useEffect(() => {
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % words.length);
-    }, 3500);
+    }, 3200);
     return () => clearInterval(interval);
   }, []);
 
   return (
-    <section id="home" className="relative overflow-hidden min-h-screen bg-transparent pt-0 mt-0 will-change-transform">
-      <AuroraBackground className="min-h-screen">
-        <motion.div
-          initial={{ opacity: 0.0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{
-            delay: 0.3,
-            duration: 0.8,
-            ease: "easeInOut",
-          }}
-          className="relative flex flex-col gap-6 items-center justify-center px-4 pt-20 text-center z-10"
-        >
-          {/* Trust Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-sm font-medium w-fit animate-fade-in-up backdrop-blur-sm">
-            <Shield className="w-4 h-4" />
-            <span>SEBI Registered Distributor</span>
-          </div>
+    <section id="home" className="relative overflow-hidden min-h-screen flex items-center justify-center bg-gradient-to-b from-slate-50/80 via-white to-slate-50/40 pt-28 pb-16 md:pt-36 md:pb-24">
+      {/* Ambient soft background glows */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[650px] bg-emerald-500/5 rounded-full blur-3xl pointer-events-none -z-10" />
+      <div className="absolute top-1/3 left-1/4 w-[350px] h-[350px] bg-teal-500/5 rounded-full blur-2xl pointer-events-none -z-10" />
 
-          {/* Main Headline */}
-          <h1 className="text-5xl md:text-6xl lg:text-8xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.1] drop-shadow-sm">
-            Simplifying <br />
-            <span className="text-transparent bg-clip-text bg-300% animate-gradient bg-gradient-to-r from-secondary via-primary to-secondary dark:from-secondary dark:via-primary-light dark:to-secondary">
-              Mutual Funds
-            </span>
-          </h1>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center gap-6">
+        
+        {/* Trust Badge */}
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold shadow-xs">
+          <Shield className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>AMFI-Registered Mutual Fund Distributor</span>
+        </div>
 
-          {/* Dynamic Text */}
-          <div className="text-2xl md:text-4xl font-semibold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-2 h-[1.2em]">
-            <span className="flex-shrink-0">Empowering</span>
-            <div className="relative w-[140px] md:w-[220px] text-left h-full">
-              <AnimatePresence mode="popLayout">
-                <motion.span
-                  key={words[index]}
-                  initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: -20, filter: "blur(8px)" }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 120,
-                    damping: 20,
-                    mass: 1,
-                  }}
-                  className="block text-primary dark:text-secondary whitespace-nowrap absolute top-0 left-0"
-                >
-                  {words[index]}
-                </motion.span>
-              </AnimatePresence>
-            </div>
-          </div>
+        {/* Main Headline */}
+        <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight text-slate-900 leading-[1.08]">
+          Simplifying <br />
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600">
+            Mutual Funds
+          </span>
+        </h1>
 
-          {/* Subheadline */}
-          <p className="text-lg md:text-xl text-slate-600 dark:text-slate-300 max-w-[800px] leading-relaxed mx-auto">
-            Navigate the complex world of investments with confidence. Our expert guidance, transparent portfolio tracking, and personalized strategies help you build wealth systematically.
-          </p>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row items-center gap-4 mt-6">
-            <Button
-              size="lg"
-              className="relative rounded-full h-14 px-8 text-lg font-semibold bg-gradient-to-r from-primary to-primary-light text-white border-0 overflow-hidden group"
-              onClick={() => setShowRiskModal(true)}
-            >
-              <span className="relative z-10">Take My Risk Profile</span>
-              <div className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/25 to-transparent z-0" />
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="rounded-full h-14 px-8 text-lg font-medium border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/50 backdrop-blur-sm"
-              onClick={() => setShowNewsletter(true)}
-            >
-              Merchant Wealth Letter
-            </Button>
-          </div>
-
-          {/* Tagline */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ delay: 1.0, duration: 1 }}
-            className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-8 tracking-wide uppercase px-4 py-2 rounded-lg bg-white/50 dark:bg-black/20 backdrop-blur-sm border border-slate-200/50 dark:border-slate-700/30"
-          >
-            Transparent. Educational. No promises, just honest guidance.
-          </motion.p>
-
+        {/* Dynamic Rotating Text - Centered Rolling Ticker */}
+        <motion.div layout className="text-2xl sm:text-3xl md:text-4xl font-semibold text-slate-700 flex items-center justify-center">
+          <span>Empowering</span>
+          <span className="relative inline-flex h-[1.35em] items-center overflow-hidden ml-2 sm:ml-2.5">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={words[index]}
+                initial={{ y: "100%", opacity: 0 }}
+                animate={{ y: "0%", opacity: 1 }}
+                exit={{ y: "-100%", opacity: 0 }}
+                transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                className="text-emerald-600 font-bold whitespace-nowrap block"
+              >
+                {words[index]}
+              </motion.span>
+            </AnimatePresence>
+          </span>
         </motion.div>
-      </AuroraBackground>
+
+        {/* Subheadline */}
+        <p className="text-base sm:text-lg md:text-xl text-slate-600 max-w-2xl leading-relaxed mx-auto">
+          Navigate the complex world of investments with confidence. Our transparent portfolio tracking, structured allocation frameworks, and educational guidance help you build wealth systematically.
+        </p>
+
+        {/* CTA Buttons - Brand Palette with Shimmer & Inverse Hover */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-2">
+          <Button
+            variant="shimmer"
+            size="lg"
+            className="min-w-[200px]"
+            onClick={() => setShowRiskModal(true)}
+          >
+            Take My Risk Profile
+            <ArrowRight className="size-4" />
+          </Button>
+          <Button
+            variant="inverse"
+            size="lg"
+            className="min-w-[200px]"
+            onClick={() => setShowNewsletter(true)}
+          >
+            Merchant Wealth Letter
+          </Button>
+        </div>
+
+        {/* Tagline */}
+        <p className="text-xs font-semibold text-slate-500 tracking-wider uppercase px-4 py-2 rounded-full bg-slate-100 border border-slate-200 mt-3">
+          Transparent. Educational. No promises, just honest guidance.
+        </p>
+
+      </div>
 
       <RiskAssessmentModal isOpen={showRiskModal} onOpenChange={setShowRiskModal} />
       <NewsletterPopup isOpen={showNewsletter} onClose={() => setShowNewsletter(false)} />
-    </section >
+    </section>
   );
 };
 

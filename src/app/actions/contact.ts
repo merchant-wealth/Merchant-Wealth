@@ -25,6 +25,11 @@ interface ContactData {
 
 export async function submitContactForm(data: ContactData) {
   try {
+    // 0. Validate Required Fields
+    if (!data.name?.trim() || !data.email?.trim() || !data.phone?.trim() || !data.subject?.trim() || !data.message?.trim()) {
+      throw new Error("All fields (Name, Email, Phone, Subject, and Message) are required.");
+    }
+
     // 1. Insert into Database
     const { error: dbError } = await supabase
       .from("contact_submissions")

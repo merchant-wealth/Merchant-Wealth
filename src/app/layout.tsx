@@ -9,45 +9,47 @@ import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 
 export const metadata = {
     title: {
-        default: "Merchant Wealth | Holistic Wealth Management & Financial Planning",
+        default: "Merchant Wealth | AMFI-Registered Mutual Fund Distributor",
         template: "%s | Merchant Wealth"
     },
-    description: "Merchant Wealth offers expert financial planning, investment strategies, and holistic wealth management services to help you achieve financial freedom and preserve your legacy.",
+    description: "Merchant Wealth is an AMFI-registered Mutual Fund Distributor (ARN-347114). We provide transparent mutual fund distribution, SIP structuring, and investor education in Mumbai, India.",
     keywords: [
-        "Wealth Management",
-        "Financial Planning",
-        "Investment Strategies",
-        "Portfolio Management",
-        "Risk Assessment",
-        "Retirement Planning",
-        "Estate Planning",
+        "Mutual Fund Distributor Mumbai",
+        "AMFI Registered Distributor",
+        "Mutual Funds India",
+        "SIP Investment",
+        "Goal Based SIP",
         "Hasan Merchant",
-        "Merchant Wealth"
+        "Merchant Wealth",
+        "ARN-347114"
     ],
     authors: [{ name: "Hasan Merchant" }],
     creator: "Hasan Merchant",
-    metadataBase: new URL("https://merchant-wealth.com"),
+    metadataBase: new URL("https://merchantwealth.in"),
+    alternates: {
+        canonical: "https://merchantwealth.in",
+    },
     openGraph: {
         type: "website",
-        locale: "en_US",
-        url: "https://merchant-wealth.com",
-        title: "Merchant Wealth | Holistic Wealth Management",
-        description: "Expert financial planning and investment strategies for your financial freedom.",
+        locale: "en_IN",
+        url: "https://merchantwealth.in",
+        title: "Merchant Wealth | AMFI-Registered Mutual Fund Distributor",
+        description: "Transparent mutual fund distribution, disciplined SIP structuring, and investor education. AMFI ARN-347114.",
         siteName: "Merchant Wealth",
         images: [
             {
-                url: '/images/og-image.jpg', // Ensure this exists or use a default
+                url: '/images/og-image.jpg',
                 width: 1200,
                 height: 630,
-                alt: 'Merchant Wealth',
+                alt: 'Merchant Wealth - AMFI Registered Mutual Fund Distributor',
             },
         ],
     },
     twitter: {
         card: "summary_large_image",
-        title: "Merchant Wealth | Holistic Wealth Management",
-        description: "Expert financial planning and investment strategies for your financial freedom.",
-        creator: "@merchantwealth",
+        title: "Merchant Wealth | AMFI-Registered Mutual Fund Distributor",
+        description: "Transparent mutual fund distribution and investor education. AMFI ARN-347114.",
+        creator: "@merchantwealth_",
     },
     robots: {
         index: true,
@@ -75,20 +77,26 @@ export default function RootLayout({
 }) {
     return (
         <html lang="en" suppressHydrationWarning>
+            <head>
+                <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="anonymous" />
+                <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
+                <link rel="dns-prefetch" href="https://api.fontshare.com" />
+                <link rel="dns-prefetch" href="https://cdn.fontshare.com" />
+            </head>
             <body className={`font-sans ${fontSans.variable} antialiased`}>
                 <Providers>
                     <Suspense fallback={null}>
                         <NextTopLoader
-                            color="var(--primary)"
+                            color="#059669"
                             initialPosition={0.08}
                             crawlSpeed={200}
-                            height={4}
+                            height={3}
                             crawl={true}
                             showSpinner={false}
                             easing="ease"
                             speed={200}
-                            shadow="0 0 10px var(--primary),0 0 5px var(--primary)"
-                            zIndex={99999}
+                            shadow="0 0 12px #059669, 0 0 6px #10b981"
+                            zIndex={999999}
                         />
                     </Suspense>
                     {children}
