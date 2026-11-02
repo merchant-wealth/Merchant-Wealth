@@ -14,18 +14,17 @@ export async function GET() {
                 id: true,
                 goal_name: true,
                 target_amount: true,
-                current_amount: true,
-                status: true,
-                target_date: true,
+                current_corpus: true,
+                target_year: true,
                 created_at: true,
             },
             orderBy: { created_at: "desc" },
             take: 10,
         });
 
-        const activeGoalsCount = clientGoals.length;
+        const activeGoalsCount = await prisma.client_goals.count();
         const totalTargetCorpus = clientGoals.reduce((sum, g) => sum + Number(g.target_amount || 0), 0);
-        const totalAccumulated = clientGoals.reduce((sum, g) => sum + Number(g.current_amount || 0), 0);
+        const totalAccumulated = clientGoals.reduce((sum, g) => sum + Number(g.current_corpus || 0), 0);
 
         // 3. Blogs & Readership
         const allBlogs = await prisma.blogs.findMany({
@@ -110,9 +109,9 @@ export async function GET() {
                     id: g.id,
                     goal_name: g.goal_name,
                     target_amount: Number(g.target_amount),
-                    current_amount: Number(g.current_amount),
-                    status: g.status,
-                    target_date: g.target_date,
+                    current_amount: Number(g.current_corpus || 0),
+                    status: Number(g.current_corpus || 0) >= Number(g.target_amount) ? "achieved" : "in progress",
+                    target_date: g.target_year ? `Year ${g.target_year}` : "Long term",
                 })),
                 chartData: monthlyActivity,
             },
@@ -125,4 +124,3 @@ export async function GET() {
         );
     }
 }
-

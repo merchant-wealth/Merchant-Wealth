@@ -89,7 +89,16 @@ export async function replyToMessage(
   replyContent: string
 ) {
   try {
-    // 1. Send Reply Email to User
+    // 1. Update Status in Database (Using Admin Client if available to ensure permission)
+    const client = adminSupabase || supabase;
+    const { error: dbError } = await client
+      .from("contact_submissions")
+      .update({ status: "replied" })
+      .eq("id", submissionId);
+
+    if (dbError) throw new Error(`Database Update Error: ${dbError.message}`);
+
+    // 2. Send Reply Email to User
     const emailHtml = generateEmailHtml({
       heading: "Response to Your Inquiry",
       subheading: "Support Team",
@@ -105,16 +114,13 @@ export async function replyToMessage(
       html: emailHtml,
     });
 
-    if (!emailResult.success) throw new Error("Failed to send email");
-
-    // 2. Update Status in Database (Using Admin Client if available to ensure permission)
-    const client = adminSupabase || supabase;
-    const { error: dbError } = await client
-      .from("contact_submissions")
-      .update({ status: "replied" })
-      .eq("id", submissionId);
-
-    if (dbError) throw new Error(`Database Update Error: ${dbError.message}`);
+    if (!emailResult.success) {
+      console.warn("Reply status updated in DB, but email failed to dispatch:", emailResult.error);
+      return { 
+        success: true, 
+        warning: "Reply saved to database. Note: Email could not be sent (please verify SMTP credentials in .env)." 
+      };
+    }
 
     return { success: true };
   } catch (error: any) {

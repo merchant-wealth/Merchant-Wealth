@@ -58,22 +58,30 @@ export default function AuthPage() {
     if (!forgotEmail) return;
     setLoading(true);
     try {
-      // Use signInWithOtp to get a code (if template allows) or just magic link. 
-      // NOTE: Standard Reset Password sends a LINK. To get an OTP, we often use signInWithOtp. 
-      // If the user's project is configured for Links, they will get a link. 
-      // However, for the purpose of this UI request, we will attempt to work with the expected flow.
-      // If we use signInWithOtp, it logs them in. That's fine, once logged in they can change password.
-      const { error } = await supabase.auth.signInWithOtp({
-        email: forgotEmail,
-        options: {
-          shouldCreateUser: false, // Don't sign up new users
-        }
+      const emailTrimmed = forgotEmail.trim();
+      const redirectUrl = `${window.location.origin}/auth?reset=true`;
+
+      // 1. Trigger Supabase official password reset
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(emailTrimmed, {
+        redirectTo: redirectUrl,
       });
-      if (error) throw error;
+
+      if (resetError) {
+        // Fallback to signInWithOtp if configured
+        const { error: otpError } = await supabase.auth.signInWithOtp({
+          email: emailTrimmed,
+          options: { shouldCreateUser: false }
+        });
+        if (otpError) throw resetError;
+      }
+
       setForgotStep(1);
-      toast({ title: "Code sent", description: "Check your email for the verification code." });
+      toast({
+        title: "Reset link & code sent",
+        description: "Check your email inbox and spam folder. Click the reset link or enter your 6-digit code below.",
+      });
     } catch (err: any) {
-      toast({ variant: "destructive", title: "Error", description: err.message });
+      toast({ variant: "destructive", title: "Error", description: err.message || "Failed to send reset email" });
     } finally {
       setLoading(false);
     }
@@ -82,16 +90,30 @@ export default function AuthPage() {
   const handleVerifyOtp = async () => {
     setLoading(true);
     try {
-      const { error } = await supabase.auth.verifyOtp({
-        email: forgotEmail,
-        token: otp,
-        type: 'email', // 'email' for magic link/code login
+      const emailTrimmed = forgotEmail.trim();
+      const tokenTrimmed = otp.trim();
+
+      // Verify OTP using type "recovery" (official for password reset)
+      const { error: recError } = await supabase.auth.verifyOtp({
+        email: emailTrimmed,
+        token: tokenTrimmed,
+        type: 'recovery',
       });
-      if (error) throw error;
+
+      if (recError) {
+        // Fallback to type "email" if sent via OTP signin
+        const { error: emError } = await supabase.auth.verifyOtp({
+          email: emailTrimmed,
+          token: tokenTrimmed,
+          type: 'email',
+        });
+        if (emError) throw recError;
+      }
+
       setForgotStep(2);
-      toast({ title: "Verified", description: "Please set your new password." });
+      toast({ title: "Verified", description: "Please enter your new password." });
     } catch (err: any) {
-      toast({ variant: "destructive", title: "Verification failed", description: err.message });
+      toast({ variant: "destructive", title: "Verification failed", description: err.message || "Invalid or expired code" });
     } finally {
       setLoading(false);
     }
@@ -122,11 +144,34 @@ export default function AuthPage() {
     }
   };
 
+  const [isRecoverySession, setIsRecoverySession] = useState(false);
+
   useEffect(() => {
     // Force light mode on auth page
     document.documentElement.classList.remove('dark');
 
-    if (user && !forgotPasswordOpen) {
+    // 1. Detect password recovery link from email
+    const hash = typeof window !== 'undefined' ? window.location.hash : '';
+    const search = typeof window !== 'undefined' ? window.location.search : '';
+    const isRecovery = hash.includes('type=recovery') || search.includes('reset=true');
+
+    if (isRecovery) {
+      setIsRecoverySession(true);
+      setForgotPasswordOpen(true);
+      setForgotStep(2);
+    }
+
+    // 2. Listen to PASSWORD_RECOVERY auth event
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsRecoverySession(true);
+        setForgotPasswordOpen(true);
+        setForgotStep(2);
+      }
+    });
+
+    // 3. Normal redirect if logged in and not resetting password
+    if (user && !forgotPasswordOpen && !isRecovery && !isRecoverySession) {
       const is2FAEnabled = user.user_metadata?.is_2fa_enabled;
       const isVerified = sessionStorage.getItem("2fa_verified") === "true";
 
@@ -136,7 +181,11 @@ export default function AuthPage() {
         router.push('/dashboard');
       }
     }
-  }, [user, router, forgotPasswordOpen]);
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [user, router, forgotPasswordOpen, isRecoverySession]);
 
   // Signup OTP State
   const [signupStep, setSignupStep] = useState(0); // 0: Form, 1: OTP
@@ -514,8 +563,8 @@ export default function AuthPage() {
                   {forgotStep === 2 && "New Password"}
                 </DialogTitle>
                 <DialogDescription className="text-center">
-                  {forgotStep === 0 && "Enter your email address to receive a security code."}
-                  {forgotStep === 1 && `We sent a 6-digit code to ${forgotEmail}. Enter it below.`}
+                  {forgotStep === 0 && "Enter your email to receive a password reset link and verification code."}
+                  {forgotStep === 1 && `We sent a reset link and verification code to ${forgotEmail}. You can click the link in your email directly or enter the 6-digit code below.`}
                   {forgotStep === 2 && "Create a secure password for your account."}
                 </DialogDescription>
               </DialogHeader>
@@ -534,7 +583,7 @@ export default function AuthPage() {
                       />
                     </div>
                     <Button className="w-full" onClick={handleSendOtp} disabled={loading || !forgotEmail}>
-                      {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Send Code"}
+                      {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Send Reset Link & Code"}
                     </Button>
                   </div>
                 )}
