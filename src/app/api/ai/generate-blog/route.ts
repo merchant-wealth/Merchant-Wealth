@@ -24,12 +24,18 @@ export async function POST(req: Request) {
 
         const genAI = new GoogleGenerativeAI(apiKey);
 
-        // Models to try in order: requested primary "gemini-3.8-flash", fallback to "gemini-2.0-flash", "gemini-1.5-flash"
+        // Models to try in order:
+        // 1. Requested model: "gemini-3.1-flash-lite"
+        // 2. High-performance fallback: "gemini-3.5-flash" (verified active)
+        // 3. Additional fallbacks if Google server demand spikes (503)
         const candidateModels = [
             process.env.GEMINI_MODEL,
+            "gemini-3.1-flash-lite",
+            "gemini-3.5-flash",
+            "gemini-3.5-flash-lite",
             "gemini-3.8-flash",
-            "gemini-2.0-flash",
-            "gemini-1.5-flash",
+            "gemini-flash-latest",
+            "gemini-2.5-flash",
         ].filter(Boolean) as string[];
 
         // Construct the prompt
@@ -84,6 +90,7 @@ export async function POST(req: Request) {
 
         let rawText = "";
         let lastError: any = null;
+        let successfulModel = "";
 
         for (const modelName of candidateModels) {
             try {
@@ -94,16 +101,21 @@ export async function POST(req: Request) {
                 const result = await model.generateContent(systemInstruction);
                 const response = await result.response;
                 rawText = response.text();
-                if (rawText) break;
+                if (rawText) {
+                    successfulModel = modelName;
+                    break;
+                }
             } catch (err: any) {
                 lastError = err;
-                console.warn(`Model ${modelName} failed, attempting next available model:`, err?.message);
+                console.warn(`Model ${modelName} returned status ${err?.status || err?.message}, trying next available model in chain...`);
             }
         }
 
         if (!rawText) {
             throw lastError || new Error("Failed to generate content with Gemini API.");
         }
+
+        console.log(`Gemini generation succeeded using model: ${successfulModel}`);
 
         // Clean up logic to find the JSON object
         let cleanText = rawText.replace(/```json\s*|\s*```/g, "").trim();
@@ -125,7 +137,7 @@ export async function POST(req: Request) {
             );
         }
 
-        return NextResponse.json({ success: true, data });
+        return NextResponse.json({ success: true, data, modelUsed: successfulModel });
 
     } catch (error: any) {
         console.error("AI Generation Error:", error);
