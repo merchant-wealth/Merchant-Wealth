@@ -41,6 +41,22 @@ function AppSidebarInner({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const [mounted, setMounted] = React.useState(false);
+    const [unreadInquiries, setUnreadInquiries] = React.useState<number>(0);
+
+    React.useEffect(() => {
+        if (isAdmin) {
+            import("@/integrations/supabase/client").then(({ supabase }) => {
+                supabase
+                    .from("contact_submissions")
+                    .select("*", { count: "exact", head: true })
+                    .eq("status", "new")
+                    .then(({ count }) => {
+                        if (count) setUnreadInquiries(count);
+                    })
+                    .catch(() => {});
+            });
+        }
+    }, [isAdmin]);
 
     React.useEffect(() => {
         setMounted(true);
@@ -75,7 +91,7 @@ function AppSidebarInner({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 title: "Blog Management",
                 url: "/admin?tab=blogs",
                 icon: FileText,
-                isActive: pathname === "/admin" && currentTab === "blogs",
+                isActive: (pathname === "/admin" && currentTab === "blogs") || pathname.startsWith("/admin/blogs"),
             },
             {
                 title: "Client Goals",
@@ -88,6 +104,7 @@ function AppSidebarInner({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 url: "/admin?tab=messages",
                 icon: MessageSquare,
                 isActive: pathname === "/admin" && currentTab === "messages",
+                badge: unreadInquiries > 0 ? unreadInquiries : undefined,
             },
             {
                 title: "User Directory",

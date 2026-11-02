@@ -32,6 +32,7 @@ export function NavMain({
         url: string
         icon?: LucideIcon
         isActive?: boolean
+        badge?: number | string
         items?: {
             title: string
             url: string
@@ -78,9 +79,16 @@ export function NavMain({
                         return (
                             <SidebarMenuItem key={item.title}>
                                 <SidebarMenuButton asChild tooltip={item.title} isActive={item.isActive}>
-                                    <Link href={item.url}>
-                                        {item.icon && <item.icon />}
-                                        <span>{item.title}</span>
+                                    <Link href={item.url} className="flex items-center justify-between w-full">
+                                        <div className="flex items-center gap-2">
+                                            {item.icon && <item.icon />}
+                                            <span>{item.title}</span>
+                                        </div>
+                                        {item.badge !== undefined && (
+                                            <span className="ml-auto rounded-full bg-primary/15 text-primary text-[10px] font-semibold px-2 py-0.5 group-data-[collapsible=icon]:hidden">
+                                                {item.badge}
+                                            </span>
+                                        )}
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>

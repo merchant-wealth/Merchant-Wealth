@@ -1,8 +1,8 @@
 'use client';
 
 import { useAuth } from "@/contexts/AuthContext";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import AdminSidebar from "@/components/admin/AdminSidebar";
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/app-sidebar";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Loader2, ShieldAlert } from "lucide-react";
@@ -78,12 +78,10 @@ export default function AdminLayout({
 
     return (
         <SidebarProvider>
-            <div className="flex min-h-screen w-full bg-background">
-                <AdminSidebar />
-                <main className="flex-1 overflow-auto">
-                    {children}
-                </main>
-            </div>
+            <AppSidebar />
+            <SidebarInset className="overflow-auto min-h-screen">
+                {children}
+            </SidebarInset>
         </SidebarProvider>
     );
 }

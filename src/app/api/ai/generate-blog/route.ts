@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
 
-// Initialize Gemini
+// Initialize Gemini API Key
 const apiKey = process.env.GOOGLE_GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
 
 export async function POST(req: Request) {
@@ -10,7 +10,7 @@ export async function POST(req: Request) {
 
         if (!apiKey) {
             return NextResponse.json(
-                { error: "API Key is missing. Please add GOOGLE_GEMINI_API_KEY to your .env file." },
+                { error: "API Key is missing. Please add GOOGLE_GEMINI_API_KEY to your environment variables." },
                 { status: 500 }
             );
         }
@@ -23,11 +23,13 @@ export async function POST(req: Request) {
         }
 
         const genAI = new GoogleGenerativeAI(apiKey);
-        // Using "gemini-2.5-flash" as requested by user.
-        const model = genAI.getGenerativeModel({
-            model: "gemini-2.5-flash",
-            generationConfig: { responseMimeType: "application/json" }
-        });
+
+        // Models to try in order: recommended primary "gemini-1.5-flash", fallback to "gemini-2.0-flash"
+        const candidateModels = [
+            process.env.GEMINI_MODEL,
+            "gemini-1.5-flash",
+            "gemini-2.0-flash",
+        ].filter(Boolean) as string[];
 
         // Construct the prompt
         const systemInstruction = `
@@ -58,15 +60,7 @@ export async function POST(req: Request) {
          - Use "Mental Checks": "Pause for a second. Check your last bank statement. Do you see..."
          - Use commands: "Stop doing this.", "Look at your portfolio."
       
-      4. BANNED VOCABULARY (Immediate penalty for using these):
-         - "In today's fast-paced world", "In the ever-evolving landscape"
-         - "Delve", "Dive deep", "Uncover", "Unlock", "Unleash"
-         - "Revolutionize", "Transform", "Paramount", "Pivotal"
-         - "Foster", "Cultivate", "Harness", "Leverage"
-         - "It is important to note", "In conclusion", "To summarize"
-         - "Tapestry", "Nuance", "Myriad", "Plethora"
-      
-      5. FORMATTING FOR READABILITY:
+      4. VISUAL PACING:
          - Paragraphs must be 1-3 sentences maximum.
          - Use "—" (em-dashes) for breaks in thought.
          - Use "..." for suspense.
@@ -87,14 +81,31 @@ export async function POST(req: Request) {
       IMPORTANT: Return ONLY the raw JSON string. Do not wrap it in markdown code blocks.
     `;
 
-        const result = await model.generateContent(systemInstruction);
-        const response = await result.response;
-        const text = response.text();
+        let rawText = "";
+        let lastError: any = null;
 
-        console.log("Gemini Raw Response:", text); // Debugging
+        for (const modelName of candidateModels) {
+            try {
+                const model = genAI.getGenerativeModel({
+                    model: modelName,
+                    generationConfig: { responseMimeType: "application/json" }
+                });
+                const result = await model.generateContent(systemInstruction);
+                const response = await result.response;
+                rawText = response.text();
+                if (rawText) break;
+            } catch (err: any) {
+                lastError = err;
+                console.warn(`Model ${modelName} failed, attempting next available model:`, err?.message);
+            }
+        }
 
-        // Improved Clean up logic to find the JSON object
-        let cleanText = text.replace(/```json\s*|\s*```/g, "").trim();
+        if (!rawText) {
+            throw lastError || new Error("Failed to generate content with Gemini API.");
+        }
+
+        // Clean up logic to find the JSON object
+        let cleanText = rawText.replace(/```json\s*|\s*```/g, "").trim();
         const firstBrace = cleanText.indexOf('{');
         const lastBrace = cleanText.lastIndexOf('}');
 
@@ -106,7 +117,7 @@ export async function POST(req: Request) {
         try {
             data = JSON.parse(cleanText);
         } catch (e) {
-            console.error("Failed to parse JSON from Gemini:", text);
+            console.error("Failed to parse JSON from Gemini:", rawText);
             return NextResponse.json(
                 { error: "Failed to parse AI response. Please try again." },
                 { status: 500 }

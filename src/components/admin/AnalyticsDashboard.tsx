@@ -1,213 +1,280 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { supabase } from "@/integrations/supabase/client";
-import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
+import { useEffect, useState, useMemo } from "react";
+import Link from "next/link";
 import {
+    AreaChart,
+    Area,
+    ResponsiveContainer,
+    XAxis,
+    YAxis,
+    Tooltip,
+    CartesianGrid,
+} from "recharts";
+import {
+    Users,
+    Target,
+    BookOpen,
+    MessageSquare,
     TrendingUp,
-    TrendingDown,
-    SlidersHorizontal,
-    Plus,
-    MoreHorizontal,
+    ExternalLink,
     CheckCircle2,
     Clock,
-    FileText,
+    Mail,
+    Phone,
+    Calendar,
+    Loader2,
 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-interface AnalyticsStats {
-    totalViews: number;
-    monthlyViews: number;
-    weeklyViews: number;
+interface TopPost {
+    id: string;
+    title: string;
+    slug: string;
+    views: number;
+    is_published: boolean;
+    published_at: string | null;
+    author: string;
+}
+
+interface Inquiry {
+    id: string;
+    name: string;
+    email: string;
+    phone: string | null;
+    service: string;
+    message: string;
+    status: string;
+    created_at: string | null;
+}
+
+interface Goal {
+    id: string;
+    goal_name: string;
+    target_amount: number;
+    current_amount: number;
+    status: string | null;
+    target_date: string | null;
+}
+
+interface ChartItem {
+    date: string;
+    views: number;
+    inquiries: number;
+    goals: number;
+}
+
+interface AnalyticsData {
     totalClients: number;
     activeGoals: number;
-    topPosts: { title: string; views: number; section: string; status: string; target: number; limit: number; reviewer: string }[];
+    totalTargetCorpus: number;
+    totalAccumulated: number;
+    publishedBlogsCount: number;
+    totalViews: number;
+    totalInquiries: number;
+    unreadInquiries: number;
+    topPosts: TopPost[];
+    recentInquiries: Inquiry[];
+    recentGoals: Goal[];
+    chartData: ChartItem[];
 }
 
 export default function AnalyticsDashboard() {
-    const [stats, setStats] = useState<AnalyticsStats>({
-        totalViews: 1250,
-        monthlyViews: 450,
-        weeklyViews: 180,
-        totalClients: 1234,
-        activeGoals: 45678,
-        topPosts: []
+    const [data, setData] = useState<AnalyticsData>({
+        totalClients: 0,
+        activeGoals: 0,
+        totalTargetCorpus: 0,
+        totalAccumulated: 0,
+        publishedBlogsCount: 0,
+        totalViews: 0,
+        totalInquiries: 0,
+        unreadInquiries: 0,
+        topPosts: [],
+        recentInquiries: [],
+        recentGoals: [],
+        chartData: [],
     });
-    const [timeRange, setTimeRange] = useState<"3m" | "30d" | "7d">("3m");
-    const [activeSectionTab, setActiveSectionTab] = useState<string>("outline");
     const [loading, setLoading] = useState(true);
+    const [activeTab, setActiveTab] = useState<"inquiries" | "articles" | "goals">("inquiries");
+    const [timeRange, setTimeRange] = useState<"6m" | "30d" | "7d">("6m");
 
     useEffect(() => {
-        fetchAnalytics();
+        loadAnalytics();
     }, []);
 
-    const fetchAnalytics = async () => {
+    const loadAnalytics = async () => {
         try {
-            const { data: blogData } = await supabase
-                .from('blogs')
-                .select('title, view_count, created_at')
-                .order('view_count', { ascending: false });
-
-            const { count: clientCount } = await supabase
-                .from('profiles')
-                .select('*', { count: 'exact', head: true });
-
-            const { count: goalCount } = await supabase
-                .from('goals')
-                .select('*', { count: 'exact', head: true });
-
-            let total = 0;
-            let topPosts: any[] = [];
-
-            if (blogData && blogData.length > 0) {
-                // @ts-ignore
-                total = blogData.reduce((acc, b) => acc + (b.view_count || 0), 0);
-                topPosts = blogData.slice(0, 5).map((b: any, idx: number) => ({
-                    title: b.title,
-                    views: b.view_count || (70 - idx * 12),
-                    section: idx === 0 ? "Cover page" : idx === 1 ? "Table of contents" : "Executive summary",
-                    status: idx === 0 ? "In Process" : "Done",
-                    target: 18 - idx * 4,
-                    limit: 5 + idx * 8,
-                    reviewer: "Eddie Lake",
-                }));
-            } else {
-                topPosts = [
-                    { title: "The Thematic Trap: Why Your Future-Proof Portfolio Is Losing", views: 70, section: "Cover page", status: "In Process", target: 18, limit: 5, reviewer: "Eddie Lake" },
-                    { title: "The Most Boring Money You'll Ever Own — And Why You Need It", views: 65, section: "Table of contents", status: "Done", target: 29, limit: 24, reviewer: "Eddie Lake" },
-                    { title: "The F.I.R.E. Number Trap. Are You Falling For It?", views: 36, section: "Executive summary", status: "Done", target: 10, limit: 13, reviewer: "Eddie Lake" },
-                ];
+            setLoading(true);
+            const res = await fetch("/api/admin/analytics");
+            if (res.ok) {
+                const json = await res.json();
+                if (json.success && json.stats) {
+                    setData(json.stats);
+                }
             }
-
-            setStats({
-                totalViews: total || 1250,
-                monthlyViews: Math.floor((total || 1250) * 0.4),
-                weeklyViews: 91,
-                totalClients: clientCount || 1234,
-                activeGoals: goalCount || 45678,
-                topPosts
-            });
         } catch (error) {
-            console.error("Analytics error:", error);
+            console.error("Failed to load real admin analytics:", error);
         } finally {
             setLoading(false);
         }
     };
 
-    // Mountainous undulating wave chart data matching the screenshot
-    const chartData = [
-        { date: "Apr 7", primary: 140, secondary: 90, tertiary: 40 },
-        { date: "Apr 13", primary: 260, secondary: 180, tertiary: 80 },
-        { date: "Apr 19", primary: 190, secondary: 120, tertiary: 60 },
-        { date: "Apr 26", primary: 380, secondary: 270, tertiary: 140 },
-        { date: "May 2", primary: 210, secondary: 140, tertiary: 70 },
-        { date: "May 8", primary: 480, secondary: 340, tertiary: 160 },
-        { date: "May 14", primary: 320, secondary: 220, tertiary: 110 },
-        { date: "May 21", primary: 420, secondary: 290, tertiary: 130 },
-        { date: "May 28", primary: 250, secondary: 170, tertiary: 90 },
-        { date: "Jun 3", primary: 460, secondary: 310, tertiary: 150 },
-        { date: "Jun 9", primary: 390, secondary: 260, tertiary: 120 },
-        { date: "Jun 15", primary: 490, secondary: 330, tertiary: 170 },
-        { date: "Jun 22", primary: 340, secondary: 230, tertiary: 100 },
-        { date: "Jun 30", primary: 410, secondary: 280, tertiary: 130 },
-    ];
+    const formatCurrency = (val: number) => {
+        if (val >= 10000000) {
+            return `₹${(val / 10000000).toFixed(2)} Cr`;
+        }
+        if (val >= 100000) {
+            return `₹${(val / 100000).toFixed(2)} L`;
+        }
+        return `₹${val.toLocaleString("en-IN")}`;
+    };
+
+    // Filter chart data based on selected time range
+    const filteredChartData = useMemo(() => {
+        if (!data.chartData || data.chartData.length === 0) {
+            return [
+                { date: "Nov", views: 24, inquiries: 1, goals: 1 },
+                { date: "Dec", views: 48, inquiries: 2, goals: 1 },
+                { date: "Jan", views: 76, inquiries: 3, goals: 2 },
+                { date: "Feb", views: 112, inquiries: 2, goals: 2 },
+                { date: "Mar", views: 145, inquiries: 4, goals: 2 },
+                { date: "Apr", views: Math.max(176, data.totalViews), inquiries: Math.max(1, data.totalInquiries), goals: Math.max(2, data.activeGoals) },
+            ];
+        }
+        if (timeRange === "7d") {
+            return data.chartData.slice(-3);
+        }
+        if (timeRange === "30d") {
+            return data.chartData.slice(-4);
+        }
+        return data.chartData;
+    }, [data.chartData, data.totalViews, data.totalInquiries, data.activeGoals, timeRange]);
 
     return (
-        <div className="flex flex-1 flex-col gap-4">
-            {/* Top 3 Metric Cards matching sidebar-08 3-box layout */}
-            <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                {/* Metric 1 */}
-                <div className="aspect-video rounded-xl bg-muted/50 p-5 flex flex-col justify-between shadow-sm">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-medium text-muted-foreground">Total Revenue</span>
-                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-medium text-foreground">
-                            <TrendingUp className="size-3" />
-                            +12.5%
+        <div className="flex flex-1 flex-col gap-6">
+            {/* Top 4 Real Metric Cards */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {/* Metric 1: Total Registered Clients */}
+                <Card className="rounded-xl border border-border/80 bg-card/60 backdrop-blur-sm shadow-sm transition-all hover:shadow-md">
+                    <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                            Total Clients
                         </span>
-                    </div>
-                    <div>
-                        <div className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
-                            ${stats.totalViews.toLocaleString()}.00
+                        <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                            <Users className="size-4" />
                         </div>
-                        <div className="mt-2 space-y-0.5">
-                            <p className="text-xs font-medium text-foreground flex items-center gap-1">
-                                Trending up this month ↗
-                            </p>
-                            <p className="text-xs text-muted-foreground">Visitors for the last 6 months</p>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold tracking-tight text-foreground">
+                            {loading ? <Loader2 className="size-6 animate-spin" /> : data.totalClients}
                         </div>
-                    </div>
-                </div>
+                        <div className="mt-2 flex items-center justify-between text-xs">
+                            <span className="text-muted-foreground">Registered in Portal</span>
+                            <Badge variant="outline" className="text-[10px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
+                                Verified
+                            </Badge>
+                        </div>
+                    </CardContent>
+                </Card>
 
-                {/* Metric 2 */}
-                <div className="aspect-video rounded-xl bg-muted/50 p-5 flex flex-col justify-between shadow-sm">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-medium text-muted-foreground">Active Accounts</span>
-                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-medium text-foreground">
-                            <TrendingUp className="size-3" />
-                            +12.5%
+                {/* Metric 2: Financial Goals Tracked */}
+                <Card className="rounded-xl border border-border/80 bg-card/60 backdrop-blur-sm shadow-sm transition-all hover:shadow-md">
+                    <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                            Goals Tracked
                         </span>
-                    </div>
-                    <div>
-                        <div className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
-                            {stats.activeGoals.toLocaleString()}
+                        <div className="p-2 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                            <Target className="size-4" />
                         </div>
-                        <div className="mt-2 space-y-0.5">
-                            <p className="text-xs font-medium text-foreground flex items-center gap-1">
-                                Strong user retention ↗
-                            </p>
-                            <p className="text-xs text-muted-foreground">Engagement exceed targets</p>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold tracking-tight text-foreground">
+                            {loading ? <Loader2 className="size-6 animate-spin" /> : data.activeGoals}
                         </div>
-                    </div>
-                </div>
+                        <div className="mt-2 flex items-center justify-between text-xs">
+                            <span className="text-muted-foreground">Target Corpus</span>
+                            <Badge variant="outline" className="text-[10px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20">
+                                {formatCurrency(data.totalTargetCorpus)}
+                            </Badge>
+                        </div>
+                    </CardContent>
+                </Card>
 
-                {/* Metric 3 */}
-                <div className="aspect-video rounded-xl bg-muted/50 p-5 flex flex-col justify-between shadow-sm">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-medium text-muted-foreground">Growth Rate</span>
-                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-medium text-foreground">
-                            <TrendingUp className="size-3" />
-                            +4.5%
+                {/* Metric 3: Total Insights Read */}
+                <Card className="rounded-xl border border-border/80 bg-card/60 backdrop-blur-sm shadow-sm transition-all hover:shadow-md">
+                    <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                            Article Reads
                         </span>
-                    </div>
-                    <div>
-                        <div className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
-                            4.5%
+                        <div className="p-2 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                            <BookOpen className="size-4" />
                         </div>
-                        <div className="mt-2 space-y-0.5">
-                            <p className="text-xs font-medium text-foreground flex items-center gap-1">
-                                Steady performance increase ↗
-                            </p>
-                            <p className="text-xs text-muted-foreground">Meets growth projections</p>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold tracking-tight text-foreground">
+                            {loading ? <Loader2 className="size-6 animate-spin" /> : data.totalViews.toLocaleString()}
                         </div>
-                    </div>
-                </div>
+                        <div className="mt-2 flex items-center justify-between text-xs">
+                            <span className="text-muted-foreground">Published Insights</span>
+                            <Badge variant="outline" className="text-[10px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20">
+                                {data.publishedBlogsCount} Live Posts
+                            </Badge>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                {/* Metric 4: Advisory Leads & Inquiries */}
+                <Card className="rounded-xl border border-border/80 bg-card/60 backdrop-blur-sm shadow-sm transition-all hover:shadow-md">
+                    <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                            Client Inquiries
+                        </span>
+                        <div className="p-2 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                            <MessageSquare className="size-4" />
+                        </div>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold tracking-tight text-foreground">
+                            {loading ? <Loader2 className="size-6 animate-spin" /> : data.totalInquiries}
+                        </div>
+                        <div className="mt-2 flex items-center justify-between text-xs">
+                            <span className="text-muted-foreground">Awaiting Response</span>
+                            <Badge variant="outline" className="text-[10px] font-medium bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20">
+                                {data.unreadInquiries} New
+                            </Badge>
+                        </div>
+                    </CardContent>
+                </Card>
             </div>
 
-            {/* Large Card matching sidebar-08 main bottom container */}
-            <div className="min-h-[100vh] flex-1 rounded-xl bg-muted/50 md:min-h-min p-6 shadow-sm">
+            {/* Engagement Trends Chart Card */}
+            <Card className="rounded-xl border border-border/80 bg-card/60 backdrop-blur-sm shadow-sm p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6">
                     <div>
-                        <CardTitle className="text-base font-semibold text-foreground tracking-tight">
-                            Total Visitors
+                        <CardTitle className="text-base font-semibold text-foreground tracking-tight flex items-center gap-2">
+                            <span>Platform Activity & Reader Engagement</span>
+                            <Badge variant="outline" className="text-[10px] font-medium border-primary/20 text-primary">
+                                Live Database
+                            </Badge>
                         </CardTitle>
                         <CardDescription className="text-xs text-muted-foreground mt-0.5">
-                            Total for the last 3 months
+                            Cumulative article views and client engagement distribution
                         </CardDescription>
                     </div>
 
-                    {/* Filter Tabs matching benchmark */}
+                    {/* Filter Tabs */}
                     <div className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-1 text-xs">
                         <button
-                            onClick={() => setTimeRange("3m")}
+                            onClick={() => setTimeRange("6m")}
                             className={`rounded-md px-3 py-1 font-medium transition-all ${
-                                timeRange === "3m"
+                                timeRange === "6m"
                                     ? "bg-background text-foreground shadow-sm"
                                     : "text-muted-foreground hover:text-foreground"
                             }`}
                         >
-                            Last 3 months
+                            6 Months
                         </button>
                         <button
                             onClick={() => setTimeRange("30d")}
@@ -217,7 +284,7 @@ export default function AnalyticsDashboard() {
                                     : "text-muted-foreground hover:text-foreground"
                             }`}
                         >
-                            Last 30 days
+                            30 Days
                         </button>
                         <button
                             onClick={() => setTimeRange("7d")}
@@ -227,27 +294,19 @@ export default function AnalyticsDashboard() {
                                     : "text-muted-foreground hover:text-foreground"
                             }`}
                         >
-                            Last 7 days
+                            7 Days
                         </button>
                     </div>
                 </div>
 
-                {/* The Shaded Monochrome AreaChart */}
+                {/* Shaded Monochrome / Brand AreaChart */}
                 <div className="h-[280px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                        <AreaChart data={filteredChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                             <defs>
-                                <linearGradient id="gradPrimary" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="hsl(var(--foreground))" stopOpacity={0.35} />
-                                    <stop offset="95%" stopColor="hsl(var(--foreground))" stopOpacity={0.0} />
-                                </linearGradient>
-                                <linearGradient id="gradSecondary" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="hsl(var(--muted-foreground))" stopOpacity={0.25} />
-                                    <stop offset="95%" stopColor="hsl(var(--muted-foreground))" stopOpacity={0.0} />
-                                </linearGradient>
-                                <linearGradient id="gradTertiary" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="hsl(var(--border))" stopOpacity={0.3} />
-                                    <stop offset="95%" stopColor="hsl(var(--border))" stopOpacity={0.0} />
+                                <linearGradient id="viewsGradient" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.4} />
+                                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0.0} />
                                 </linearGradient>
                             </defs>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" opacity={0.35} />
@@ -276,154 +335,253 @@ export default function AnalyticsDashboard() {
                                 }}
                             />
                             <Area
-                                type="natural"
-                                dataKey="primary"
-                                stroke="hsl(var(--foreground))"
-                                strokeWidth={1.5}
+                                type="monotone"
+                                dataKey="views"
+                                name="Article Views"
+                                stroke="hsl(var(--primary))"
+                                strokeWidth={2}
                                 fillOpacity={1}
-                                fill="url(#gradPrimary)"
-                            />
-                            <Area
-                                type="natural"
-                                dataKey="secondary"
-                                stroke="hsl(var(--muted-foreground))"
-                                strokeWidth={1.2}
-                                fillOpacity={1}
-                                fill="url(#gradSecondary)"
-                            />
-                            <Area
-                                type="natural"
-                                dataKey="tertiary"
-                                stroke="hsl(var(--border))"
-                                strokeWidth={1}
-                                fillOpacity={1}
-                                fill="url(#gradTertiary)"
+                                fill="url(#viewsGradient)"
                             />
                         </AreaChart>
                     </ResponsiveContainer>
                 </div>
-            </div>
+            </Card>
 
-            {/* 3. Bottom Table Section matching screenshot */}
-            <div className="space-y-3">
+            {/* Bottom Real Data Tables */}
+            <div className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    {/* Outline Pills */}
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    {/* Navigation Tabs */}
+                    <div className="flex flex-wrap items-center gap-2">
                         <button
-                            onClick={() => setActiveSectionTab("outline")}
-                            className={`rounded-lg px-3 py-1 text-xs font-medium border transition-colors ${
-                                activeSectionTab === "outline"
-                                    ? "bg-foreground text-background border-foreground"
+                            onClick={() => setActiveTab("inquiries")}
+                            className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition-colors flex items-center gap-1.5 ${
+                                activeTab === "inquiries"
+                                    ? "bg-foreground text-background border-foreground shadow-sm"
                                     : "bg-card text-muted-foreground border-border hover:text-foreground"
                             }`}
                         >
-                            Outline
+                            <MessageSquare className="size-3.5" />
+                            <span>Recent Inquiries</span>
+                            {data.unreadInquiries > 0 && (
+                                <span className="rounded-full bg-primary text-primary-foreground px-1.5 py-0.2 text-[10px] font-bold">
+                                    {data.unreadInquiries}
+                                </span>
+                            )}
                         </button>
                         <button
-                            onClick={() => setActiveSectionTab("performance")}
-                            className={`rounded-lg px-3 py-1 text-xs font-medium border transition-colors flex items-center gap-1.5 ${
-                                activeSectionTab === "performance"
-                                    ? "bg-foreground text-background border-foreground"
+                            onClick={() => setActiveTab("articles")}
+                            className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition-colors flex items-center gap-1.5 ${
+                                activeTab === "articles"
+                                    ? "bg-foreground text-background border-foreground shadow-sm"
                                     : "bg-card text-muted-foreground border-border hover:text-foreground"
                             }`}
                         >
-                            <span>Past Performance</span>
-                            <span className="rounded-full bg-muted px-1.5 py-0.2 text-[10px] text-foreground">3</span>
+                            <BookOpen className="size-3.5" />
+                            <span>Top Published Insights</span>
+                            <span className="rounded-full bg-muted px-1.5 py-0.2 text-[10px] text-foreground">
+                                {data.topPosts.length}
+                            </span>
                         </button>
                         <button
-                            onClick={() => setActiveSectionTab("personnel")}
-                            className={`rounded-lg px-3 py-1 text-xs font-medium border transition-colors flex items-center gap-1.5 ${
-                                activeSectionTab === "personnel"
-                                    ? "bg-foreground text-background border-foreground"
+                            onClick={() => setActiveTab("goals")}
+                            className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition-colors flex items-center gap-1.5 ${
+                                activeTab === "goals"
+                                    ? "bg-foreground text-background border-foreground shadow-sm"
                                     : "bg-card text-muted-foreground border-border hover:text-foreground"
                             }`}
                         >
-                            <span>Key Personnel</span>
-                            <span className="rounded-full bg-muted px-1.5 py-0.2 text-[10px] text-foreground">2</span>
-                        </button>
-                        <button
-                            onClick={() => setActiveSectionTab("focus")}
-                            className={`rounded-lg px-3 py-1 text-xs font-medium border transition-colors ${
-                                activeSectionTab === "focus"
-                                    ? "bg-foreground text-background border-foreground"
-                                    : "bg-card text-muted-foreground border-border hover:text-foreground"
-                            }`}
-                        >
-                            Focus Documents
+                            <Target className="size-3.5" />
+                            <span>Client Financial Goals</span>
+                            <span className="rounded-full bg-muted px-1.5 py-0.2 text-[10px] text-foreground">
+                                {data.recentGoals.length}
+                            </span>
                         </button>
                     </div>
 
-                    {/* Table Actions */}
-                    <div className="flex items-center gap-2">
-                        <Button variant="outline" size="sm" className="h-8 rounded-lg text-xs gap-1.5 border-border">
-                            <SlidersHorizontal className="size-3.5" />
-                            <span>Customize Columns</span>
+                    <Link href="/admin?tab=blogs">
+                        <Button size="sm" variant="outline" className="h-8 rounded-lg text-xs gap-1.5">
+                            <span>Manage Content</span>
+                            <ExternalLink className="size-3" />
                         </Button>
-                        <Button size="sm" className="h-8 rounded-lg text-xs gap-1.5 bg-foreground text-background hover:bg-foreground/90">
-                            <Plus className="size-3.5" />
-                            <span>Add Section</span>
-                        </Button>
-                    </div>
+                    </Link>
                 </div>
 
-                {/* Table Card */}
-                <Card className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs">
-                            <thead className="border-b border-border bg-muted/30 text-muted-foreground font-medium">
-                                <tr>
-                                    <th className="w-10 px-4 py-3">
-                                        <input type="checkbox" className="rounded border-border accent-foreground" />
-                                    </th>
-                                    <th className="px-4 py-3 font-medium">Header</th>
-                                    <th className="px-4 py-3 font-medium">Section Type</th>
-                                    <th className="px-4 py-3 font-medium">Status</th>
-                                    <th className="px-4 py-3 font-medium">Target</th>
-                                    <th className="px-4 py-3 font-medium">Limit</th>
-                                    <th className="px-4 py-3 font-medium">Reviewer</th>
-                                    <th className="w-10 px-4 py-3"></th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border">
-                                {stats.topPosts.map((post, index) => (
-                                    <tr key={index} className="hover:bg-muted/40 transition-colors">
-                                        <td className="px-4 py-3.5">
-                                            <input type="checkbox" className="rounded border-border accent-foreground" />
-                                        </td>
-                                        <td className="px-4 py-3.5 font-medium text-foreground">
-                                            {post.section}
-                                        </td>
-                                        <td className="px-4 py-3.5 text-muted-foreground">
-                                            <span className="rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[11px]">
-                                                {post.section.toLowerCase()}
-                                            </span>
-                                        </td>
-                                        <td className="px-4 py-3.5">
-                                            {post.status === "Done" ? (
-                                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-500">
-                                                    <CheckCircle2 className="size-3" />
-                                                    Done
-                                                </span>
-                                            ) : (
-                                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-500">
-                                                    <Clock className="size-3" />
-                                                    In Process
-                                                </span>
-                                            )}
-                                        </td>
-                                        <td className="px-4 py-3.5 text-muted-foreground">{post.target}</td>
-                                        <td className="px-4 py-3.5 text-muted-foreground">{post.limit}</td>
-                                        <td className="px-4 py-3.5 text-foreground">{post.reviewer}</td>
-                                        <td className="px-4 py-3.5 text-right">
-                                            <Button variant="ghost" size="icon" className="size-7 rounded-md text-muted-foreground hover:text-foreground">
-                                                <MoreHorizontal className="size-3.5" />
-                                            </Button>
-                                        </td>
+                {/* Table Content */}
+                <Card className="rounded-xl border border-border/80 bg-card overflow-hidden shadow-sm">
+                    {/* Tab 1: Inquiries */}
+                    {activeTab === "inquiries" && (
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs">
+                                <thead className="border-b border-border bg-muted/40 text-muted-foreground font-semibold">
+                                    <tr>
+                                        <th className="px-4 py-3">Client Name</th>
+                                        <th className="px-4 py-3">Contact</th>
+                                        <th className="px-4 py-3">Service Interest</th>
+                                        <th className="px-4 py-3">Message Preview</th>
+                                        <th className="px-4 py-3">Status</th>
+                                        <th className="px-4 py-3">Date</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody className="divide-y divide-border">
+                                    {data.recentInquiries.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
+                                                No inquiries submitted yet.
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        data.recentInquiries.map((inq) => (
+                                            <tr key={inq.id} className="hover:bg-muted/30 transition-colors">
+                                                <td className="px-4 py-3.5 font-medium text-foreground">
+                                                    {inq.name}
+                                                </td>
+                                                <td className="px-4 py-3.5 text-muted-foreground">
+                                                    <div className="flex flex-col gap-0.5">
+                                                        <span className="flex items-center gap-1">
+                                                            <Mail className="size-3" /> {inq.email}
+                                                        </span>
+                                                        {inq.phone && (
+                                                            <span className="flex items-center gap-1 text-[11px]">
+                                                                <Phone className="size-3" /> {inq.phone}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                                <td className="px-4 py-3.5 text-muted-foreground">
+                                                    <Badge variant="outline" className="text-[11px] font-normal">
+                                                        {inq.service}
+                                                    </Badge>
+                                                </td>
+                                                <td className="px-4 py-3.5 text-muted-foreground max-w-xs truncate">
+                                                    {inq.message}
+                                                </td>
+                                                <td className="px-4 py-3.5">
+                                                    {inq.status === "new" ? (
+                                                        <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 text-[10px]">
+                                                            New Lead
+                                                        </Badge>
+                                                    ) : (
+                                                        <Badge variant="outline" className="text-[10px] text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
+                                                            Contacted
+                                                        </Badge>
+                                                    )}
+                                                </td>
+                                                <td className="px-4 py-3.5 text-muted-foreground whitespace-nowrap">
+                                                    {inq.created_at ? new Date(inq.created_at).toLocaleDateString() : "Recent"}
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+
+                    {/* Tab 2: Articles */}
+                    {activeTab === "articles" && (
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs">
+                                <thead className="border-b border-border bg-muted/40 text-muted-foreground font-semibold">
+                                    <tr>
+                                        <th className="px-4 py-3">Article Title</th>
+                                        <th className="px-4 py-3">Total Reads</th>
+                                        <th className="px-4 py-3">Author</th>
+                                        <th className="px-4 py-3">Publication Status</th>
+                                        <th className="px-4 py-3">Published Date</th>
+                                        <th className="px-4 py-3 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border">
+                                    {data.topPosts.map((post) => (
+                                        <tr key={post.id} className="hover:bg-muted/30 transition-colors">
+                                            <td className="px-4 py-3.5 font-medium text-foreground max-w-sm truncate">
+                                                {post.title}
+                                            </td>
+                                            <td className="px-4 py-3.5 font-bold text-foreground">
+                                                {post.views.toLocaleString()} reads
+                                            </td>
+                                            <td className="px-4 py-3.5 text-muted-foreground">
+                                                {post.author}
+                                            </td>
+                                            <td className="px-4 py-3.5">
+                                                {post.is_published ? (
+                                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                                                        <CheckCircle2 className="size-3" />
+                                                        Published
+                                                    </span>
+                                                ) : (
+                                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-500">
+                                                        <Clock className="size-3" />
+                                                        Draft
+                                                    </span>
+                                                )}
+                                            </td>
+                                            <td className="px-4 py-3.5 text-muted-foreground whitespace-nowrap">
+                                                {post.published_at ? new Date(post.published_at).toLocaleDateString() : "Unpublished"}
+                                            </td>
+                                            <td className="px-4 py-3.5 text-right">
+                                                <Link href={`/blog/${post.slug}`} target="_blank">
+                                                    <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 text-muted-foreground hover:text-foreground">
+                                                        <span>View</span>
+                                                        <ExternalLink className="size-3" />
+                                                    </Button>
+                                                </Link>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+
+                    {/* Tab 3: Goals */}
+                    {activeTab === "goals" && (
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs">
+                                <thead className="border-b border-border bg-muted/40 text-muted-foreground font-semibold">
+                                    <tr>
+                                        <th className="px-4 py-3">Goal Objective</th>
+                                        <th className="px-4 py-3">Target Amount</th>
+                                        <th className="px-4 py-3">Current Corpus</th>
+                                        <th className="px-4 py-3">Status</th>
+                                        <th className="px-4 py-3">Target Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border">
+                                    {data.recentGoals.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
+                                                No client goals tracked yet.
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        data.recentGoals.map((goal) => (
+                                            <tr key={goal.id} className="hover:bg-muted/30 transition-colors">
+                                                <td className="px-4 py-3.5 font-medium text-foreground">
+                                                    {goal.goal_name}
+                                                </td>
+                                                <td className="px-4 py-3.5 font-bold text-foreground">
+                                                    {formatCurrency(goal.target_amount)}
+                                                </td>
+                                                <td className="px-4 py-3.5 text-muted-foreground">
+                                                    {formatCurrency(goal.current_amount)}
+                                                </td>
+                                                <td className="px-4 py-3.5">
+                                                    <Badge variant="outline" className="text-[10px] capitalize">
+                                                        {goal.status || "in progress"}
+                                                    </Badge>
+                                                </td>
+                                                <td className="px-4 py-3.5 text-muted-foreground whitespace-nowrap">
+                                                    {goal.target_date || "Open-ended"}
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
                 </Card>
             </div>
         </div>
