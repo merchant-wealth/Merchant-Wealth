@@ -13,6 +13,7 @@ import { RefreshCw, Image as ImageIcon, ArrowLeft, Save, Sparkles, Upload } from
 import RichTextEditor from '@/components/ui/rich-text-editor';
 import { useRouter } from 'next/navigation';
 import AIBlogWriter from './AIBlogWriter';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface Blog {
     id: string;
@@ -35,7 +36,7 @@ interface BlogEditorProps {
 const BlogEditor = ({ initialData }: BlogEditorProps) => {
     const router = useRouter();
     const { toast } = useToast();
-    const { user } = useAdminAuth();
+    const { user, profile } = useAuth();
     const [isLoading, setIsLoading] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const [formData, setFormData] = useState({
@@ -111,7 +112,7 @@ const BlogEditor = ({ initialData }: BlogEditorProps) => {
                 meta_title: formData.meta_title,
                 meta_description: formData.meta_description,
                 meta_keywords: formData.meta_keywords,
-                author_username: user?.username || 'Admin',
+                author_username: profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Admin',
                 published_at: formData.is_published ? new Date().toISOString() : null,
                 updated_at: new Date().toISOString()
             };

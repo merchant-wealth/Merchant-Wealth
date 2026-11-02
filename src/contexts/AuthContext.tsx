@@ -181,7 +181,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     user,
     profile,
     role,
-    isAdmin: role === 'admin',
+    isAdmin: role === 'admin' || profile?.role === 'admin' || user?.user_metadata?.role === 'admin' || user?.email === 'admin@merchantwealth.in',
     session,
     loading,
     signUp,

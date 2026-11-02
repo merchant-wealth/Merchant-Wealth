@@ -25,7 +25,6 @@ import {
 } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { supabase } from "@/integrations/supabase/client";
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
@@ -37,7 +36,6 @@ interface AdminSidebarProps {
 
 const AdminSidebar = ({ activeTab, setActiveTab }: AdminSidebarProps) => {
     const { user, profile, signOut } = useAuth();
-    const { user: adminUser, logout } = useAdminAuth();
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -47,9 +45,8 @@ const AdminSidebar = ({ activeTab, setActiveTab }: AdminSidebarProps) => {
     const effectiveActiveTab = activeTab || searchParams.get('tab') || (pathname.includes('/blogs') ? 'blogs' : 'overview');
 
     const handleLogout = async () => {
-        try { await logout(); } catch (_) {}
-        try { await signOut(); } catch (_) {}
-        router.push('/admin');
+        await signOut();
+        router.push('/auth');
     };
 
     const handleNavigation = (id: string) => {
