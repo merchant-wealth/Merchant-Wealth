@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,10 +34,15 @@ export default function SecurityPage() {
     const handleToggle2FA = async (enabled: boolean) => {
         setLoading(true);
         try {
-            const { error } = await supabase.auth.updateUser({
-                data: { is_2fa_enabled: enabled }
+            const res = await fetch('/api/auth/update-profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ is2FAEnabled: enabled }),
             });
-            if (error) throw error;
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Failed to update 2FA status');
+
             setIs2FAEnabled(enabled);
             toast({
                 title: enabled ? "2FA Enabled" : "2FA Disabled",
@@ -65,21 +69,14 @@ export default function SecurityPage() {
 
         setLoading(true);
         try {
-            // Verify current password by signing in (standard workaround)
-            if (!user?.email) throw new Error("User email not found");
-
-            const { error: signInError } = await supabase.auth.signInWithPassword({
-                email: user.email,
-                password: currentPassword
+            const res = await fetch('/api/auth/update-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ currentPassword, newPassword }),
             });
-
-            if (signInError) {
-                throw new Error("Incorrect current password.");
-            }
-
-            // Update password
-            const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
-            if (updateError) throw updateError;
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Failed to update password');
 
             toast({ title: "Password updated", description: "Your password has been changed successfully." });
             setCurrentPassword("");

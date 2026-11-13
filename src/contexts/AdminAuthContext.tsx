@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+'use client';
+
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 interface AdminUser {
   id: string;
@@ -40,31 +41,22 @@ export const AdminAuthProvider = ({ children }: AdminAuthProviderProps) => {
 
   const checkAuthStatus = async () => {
     try {
-      const token = localStorage.getItem('admin_token');
-      if (!token) {
-        setLoading(false);
-        return;
+      const res = await fetch('/api/auth/me', { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.user && (data.user.role === 'ADMIN' || data.user.isAdmin)) {
+          setUser({
+            id: data.user.id,
+            username: data.user.email,
+            role: 'admin',
+            is_active: true,
+          });
+          return;
+        }
       }
-
-      // Use RPC instead of Edge Function
-      const { data, error } = await supabase.rpc('admin_verify_session', {
-        p_token: token
-      });
-
-      console.log('Auth check response:', { data, error });
-
-      if (error || !data?.success) {
-        localStorage.removeItem('admin_token');
-        setUser(null);
-      } else {
-        // RPC returns user object inside data.user (as generic JSON)
-        // We cast it to match our AdminUser type
-        const userData = data.user as unknown as AdminUser;
-        setUser(userData);
-      }
+      setUser(null);
     } catch (error) {
-      console.error('Error checking auth status:', error);
-      localStorage.removeItem('admin_token');
+      console.error('Error checking admin auth status:', error);
       setUser(null);
     } finally {
       setLoading(false);
@@ -73,56 +65,58 @@ export const AdminAuthProvider = ({ children }: AdminAuthProviderProps) => {
 
   const login = async (username: string, password: string) => {
     try {
-      console.log('Attempting login via RPC...');
-
-      const { data, error } = await supabase.rpc('admin_login', {
-        p_username: username,
-        p_password: password
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email: username, password }),
       });
 
-      console.log('Login RPC response:', { data, error });
-
-      if (error || !data?.success) {
-        const errorMessage = (data as any)?.error || error?.message || 'Login failed';
-        return { success: false, error: errorMessage };
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, error: data.error || 'Login failed' };
       }
 
-      const responseData = data as any;
-      localStorage.setItem('admin_token', responseData.token);
-      setUser(responseData.user);
+      if (!data.user?.isAdmin && data.user?.role !== 'ADMIN') {
+        return { success: false, error: 'Access denied: Admin privileges required.' };
+      }
+
+      setUser({
+        id: data.user.id,
+        username: data.user.email,
+        role: 'admin',
+        is_active: true,
+      });
+
+      if (data.token) {
+        localStorage.setItem('admin_token', data.token);
+      }
+
       return { success: true };
     } catch (error: any) {
-      console.error('Login exception:', error);
+      console.error('Admin login exception:', error);
       return { success: false, error: error.message || 'Network error occurred' };
     }
   };
 
   const logout = async () => {
     try {
-      const token = localStorage.getItem('admin_token');
-      if (token) {
-        await supabase.rpc('admin_logout', {
-          p_token: token
-        });
-      }
-    } catch (error) {
-      console.error('Logout error:', error);
-    } finally {
-      localStorage.removeItem('admin_token');
-      setUser(null);
-    }
-  };
-
-  const value = {
-    user,
-    loading,
-    login,
-    logout,
-    isAuthenticated: !!user
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch (_) {}
+    localStorage.removeItem('admin_token');
+    setUser(null);
   };
 
   return (
-    <AdminAuthContext.Provider value={value}>
+    <AdminAuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        logout,
+        isAuthenticated: !!user,
+      }}
+    >
       {children}
     </AdminAuthContext.Provider>
   );

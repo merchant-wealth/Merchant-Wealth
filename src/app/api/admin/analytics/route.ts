@@ -5,8 +5,8 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
     try {
-        // 1. Total Registered Profiles
-        const totalClients = await prisma.profiles.count();
+        // 1. Total Registered Users
+        const totalClients = await prisma.users.count();
 
         // 2. Client Goals
         const clientGoals = await prisma.client_goals.findMany({
@@ -62,7 +62,7 @@ export async function GET() {
                 name: true,
                 email: true,
                 phone: true,
-                service: true,
+                subject: true,
                 message: true,
                 status: true,
                 created_at: true,

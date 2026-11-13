@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,7 +13,7 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
 export default function AccountPage() {
-    const { user } = useAuth();
+    const { user, refreshProfile } = useAuth();
     const { toast } = useToast();
     const [loading, setLoading] = useState(false);
 
@@ -31,7 +30,7 @@ export default function AccountPage() {
             setFirstName(names[0] || "");
             setLastName(names.slice(1).join(" ") || "");
             setEmail(user.email || "");
-            setPhone(user.user_metadata?.phone || user.phone || "");
+            setPhone((user as any).phone || "");
         }
     }, [user]);
 
@@ -40,25 +39,17 @@ export default function AccountPage() {
         setLoading(true);
         try {
             const fullName = `${firstName} ${lastName}`.trim();
-            // Store phone in metadata to avoid requiring an SMS provider for verification
-            const updates: { email?: string; data?: { full_name: string; phone: string } } = {
-                data: {
-                    full_name: fullName,
-                    phone: phone
-                }
-            };
+            const res = await fetch('/api/auth/update-profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ fullName, phone }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Failed to update profile');
 
-            // Only update email if changed (triggers confirmation)
-            if (email !== user?.email) updates.email = email;
-
-            const { error } = await supabase.auth.updateUser(updates);
-
-            if (error) throw error;
-
+            await refreshProfile();
             toast({ title: "Profile updated", description: "Your profile information has been saved." });
-            if (email !== user?.email) {
-                toast({ title: "Check your email", description: "A confirmation link has been sent to your new email address." });
-            }
         } catch (error: any) {
             toast({ variant: "destructive", title: "Error", description: error.message });
         } finally {

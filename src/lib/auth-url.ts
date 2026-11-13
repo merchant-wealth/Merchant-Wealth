@@ -16,3 +16,4 @@ export const getSiteURL = (): string => {
     // Ensure trailing slash
     return url.endsWith('/') ? url : `${url}/`;
 };
+

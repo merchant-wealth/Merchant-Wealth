@@ -1,9 +1,6 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { User, Session } from '@supabase/supabase-js';
-import { supabase } from '@/integrations/supabase/client';
-import { getSiteURL } from '@/lib/auth-url';
 
 export interface UserProfile {
   id: string;
@@ -14,15 +11,25 @@ export interface UserProfile {
   updated_at?: string;
 }
 
+export interface AppUser {
+  id: string;
+  email: string;
+  user_metadata?: {
+    full_name?: string | null;
+    is_2fa_enabled?: boolean;
+    role?: string;
+  };
+}
+
 interface AuthContextType {
-  user: User | null;
+  user: AppUser | null;
   profile: UserProfile | null;
   role: string | null;
   isAdmin: boolean;
-  session: Session | null;
+  session: { access_token?: string; user?: AppUser } | null;
   loading: boolean;
-  signUp: (email: string, password: string, fullName: string) => Promise<{ error: any }>;
-  signIn: (email: string, password: string) => Promise<{ error: any; data?: any; role?: string }>;
+  signUp: (email: string, password: string, fullName: string, phone?: string) => Promise<{ error: any; requiresOtp?: boolean }>;
+  signIn: (email: string, password: string) => Promise<{ error: any; data?: any; role?: string; requiresOtp?: boolean }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -38,7 +45,7 @@ export const useAuth = () => {
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AppUser | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -57,124 +64,148 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     return null;
   });
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<{ access_token?: string; user?: AppUser } | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchProfile = useCallback(async (userId: string) => {
+  const fetchCurrentUser = useCallback(async () => {
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .maybeSingle();
+      const res = await fetch('/api/auth/me', { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.user) {
+          const appUser: AppUser = {
+            id: data.user.id,
+            email: data.user.email,
+            user_metadata: {
+              full_name: data.user.fullName,
+              role: data.user.role,
+            },
+          };
+          const userProfile: UserProfile = {
+            id: data.user.id,
+            email: data.user.email,
+            full_name: data.user.fullName,
+            role: data.user.role?.toLowerCase() === 'admin' ? 'admin' : 'user',
+            created_at: data.user.createdAt,
+          };
 
-      if (!error && data) {
-        const userProfile = data as unknown as UserProfile;
-        setProfile(userProfile);
-        setRole(userProfile.role || 'user');
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('mw_user_profile', JSON.stringify(userProfile));
+          setUser(appUser);
+          setProfile(userProfile);
+          setRole(userProfile.role);
+          setSession({ user: appUser });
+
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('mw_user_profile', JSON.stringify(userProfile));
+          }
+          return;
         }
-        return userProfile;
+      }
+      // If no valid session
+      setUser(null);
+      setProfile(null);
+      setRole(null);
+      setSession(null);
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('mw_user_profile');
       }
     } catch (err) {
-      console.error('Error fetching user profile:', err);
+      console.error('Error fetching current user:', err);
+    } finally {
+      setLoading(false);
     }
-    return null;
   }, []);
 
   const refreshProfile = useCallback(async () => {
-    if (user?.id) {
-      await fetchProfile(user.id);
-    }
-  }, [user?.id, fetchProfile]);
+    await fetchCurrentUser();
+  }, [fetchCurrentUser]);
 
   useEffect(() => {
-    let isMounted = true;
+    fetchCurrentUser();
+  }, [fetchCurrentUser]);
 
-    // 1. Check existing session immediately without blocking on profile fetch
-    supabase.auth.getSession().then(({ data: { session: existingSession } }) => {
-      if (!isMounted) return;
-      setSession(existingSession);
-      const currentUser = existingSession?.user ?? null;
-      setUser(currentUser);
-      setLoading(false);
+  const signUp = async (email: string, password: string, fullName: string, phone?: string) => {
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, password, fullName, phone }),
+      });
 
-      if (currentUser) {
-        fetchProfile(currentUser.id);
+      const data = await res.json();
+      if (!res.ok) {
+        return { error: { message: data.error || 'Registration failed' } };
       }
-    }).catch((err) => {
-      console.error("Error retrieving session:", err);
-      if (isMounted) setLoading(false);
-    });
 
-    // 2. Set up auth state listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, currentSession) => {
-        if (!isMounted) return;
-        setSession(currentSession);
-        const currentUser = currentSession?.user ?? null;
-        setUser(currentUser);
-        setLoading(false);
-
-        if (currentUser) {
-          fetchProfile(currentUser.id);
-        } else {
-          setProfile(null);
-          setRole(null);
-          if (typeof window !== 'undefined') {
-            localStorage.removeItem('mw_user_profile');
-          }
-        }
-      }
-    );
-
-    return () => {
-      isMounted = false;
-      subscription.unsubscribe();
-    };
-  }, [fetchProfile]);
-
-  const signUp = async (email: string, password: string, fullName: string) => {
-    const redirectUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/`;
-
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: redirectUrl,
-        data: {
-          full_name: fullName
-        }
-      }
-    });
-
-    return { error };
+      return { error: null, requiresOtp: true };
+    } catch (err: any) {
+      return { error: { message: err.message || 'Network error during signup' } };
+    }
   };
 
   const signIn = async (email: string, password: string) => {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, password }),
+      });
 
-    let userRole = 'user';
-    if (!error && data?.user) {
-      const p = await fetchProfile(data.user.id);
-      if (p?.role) userRole = p.role;
+      const data = await res.json();
+      if (!res.ok) {
+        return { error: { message: data.error || 'Login failed' }, role: undefined };
+      }
+
+      if (data.requiresOtp) {
+        return { error: null, requiresOtp: true, data };
+      }
+
+      if (data.user) {
+        const appUser: AppUser = {
+          id: data.user.id,
+          email: data.user.email,
+          user_metadata: {
+            full_name: data.user.fullName,
+            role: data.user.role,
+          },
+        };
+        const userProfile: UserProfile = {
+          id: data.user.id,
+          email: data.user.email,
+          full_name: data.user.fullName,
+          role: data.user.role?.toLowerCase() === 'admin' ? 'admin' : 'user',
+        };
+
+        setUser(appUser);
+        setProfile(userProfile);
+        setRole(userProfile.role);
+        setSession({ access_token: data.token, user: appUser });
+
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('mw_user_profile', JSON.stringify(userProfile));
+        }
+
+        return { error: null, data: { user: appUser }, role: userProfile.role };
+      }
+
+      return { error: null, data };
+    } catch (err: any) {
+      return { error: { message: err.message || 'Network error during sign in' } };
     }
-
-    return { error, data, role: userRole };
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch (_) {}
     setUser(null);
     setProfile(null);
     setRole(null);
     setSession(null);
     if (typeof window !== 'undefined') {
       localStorage.removeItem('mw_user_profile');
+      localStorage.removeItem('admin_token');
     }
   };
 
@@ -182,13 +213,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     user,
     profile,
     role,
-    isAdmin: role === 'admin' || profile?.role === 'admin' || user?.user_metadata?.role === 'admin' || user?.email === 'admin@merchantwealth.in',
+    isAdmin: role === 'admin' || profile?.role === 'admin' || user?.email === 'admin@merchantwealth.in',
     session,
     loading,
     signUp,
     signIn,
     signOut,
-    refreshProfile
+    refreshProfile,
   };
 
   return (
