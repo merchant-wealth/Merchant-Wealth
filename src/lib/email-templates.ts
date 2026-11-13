@@ -1,7 +1,8 @@
 /**
- * Merchant Wealth - Unified Global Luxury Email Template System
- * Single source of truth for all transactional, onboarding, and advisory emails.
- * Pixel-perfect across Gmail, Apple Mail, Outlook, iOS, and Android.
+ * Merchant Wealth - Global Modern Email Template System
+ * Designed after the modern fintech minimalist standard (Stripe / Vest / Wise).
+ * Features clean left-aligned typography, brand badge, prominent code typography,
+ * modern action buttons, and minimalist compliance footer.
  */
 
 export interface EmailAction {
@@ -20,7 +21,7 @@ export interface LuxuryEmailOptions {
   otpCode?: string;
   footerNote?: string;
   footerText?: string;
-  showSecurityBadge?: boolean;
+  helperText?: string;
 }
 
 /**
@@ -29,124 +30,84 @@ export interface LuxuryEmailOptions {
 export function generateLuxuryEmailHtml(options: LuxuryEmailOptions): string {
   const {
     heading,
-    subheading = 'AMFI Regd. Mutual Fund Distributor | Holistic Wealth Management',
     preheader,
     action,
     otpCode,
     infoTable,
-    showSecurityBadge = true,
+    helperText,
   } = options;
 
   const contentHtml = options.contentHtml || options.content || '';
-  const footerNote = options.footerNote || options.footerText;
   const currentYear = new Date().getFullYear();
   const preheaderText = preheader || heading;
 
-  // Split OTP into individual luxury bordered digit boxes
-  const otpDigitsHtml = otpCode
-    ? otpCode
-        .split('')
-        .map(
-          (digit) => `
-            <td style="padding: 0 4px; text-align: center;">
-              <div style="
-                display: inline-block;
-                width: 46px;
-                height: 54px;
-                line-height: 54px;
-                text-align: center;
-                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-                font-size: 28px;
-                font-weight: 800;
-                color: #047857;
-                background-color: #ECFDF5;
-                border: 2px solid #10B981;
-                border-radius: 10px;
-                box-shadow: 0 2px 6px rgba(16, 185, 129, 0.15);
-              ">${digit}</div>
-            </td>`
-        )
-        .join('')
-    : '';
-
+  // Modern prominent OTP display matching reference design
   const otpSectionHtml = otpCode
     ? `
-      <div style="margin: 32px 0 24px; text-align: center;">
-        <p style="margin: 0 0 14px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #64748B;">
-          Your 6-Digit Verification Code
-        </p>
-        <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin: 0 auto;">
-          <tr>
-            ${otpDigitsHtml}
-          </tr>
-        </table>
-        <p style="margin: 14px 0 0; font-size: 13px; color: #94A3B8;">
-          This code expires in <strong>15 minutes</strong>. Never share this code with anyone.
-        </p>
+      <div style="margin: 28px 0 20px;">
+        <div style="
+          font-size: 40px;
+          font-weight: 800;
+          letter-spacing: 4px;
+          color: #0F172A;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+          line-height: 1.1;
+        ">
+          ${otpCode}
+        </div>
+        <div style="font-size: 13px; font-weight: 500; color: #64748B; margin-top: 8px;">
+          ${helperText || 'Valid for 15 minutes • Never share this code with anyone'}
+        </div>
       </div>
     `
     : '';
 
-  // Structured Info Table
+  // Structured Info Section matching the right-hand card in reference
   let tableHtml = '';
   if (infoTable && Object.keys(infoTable).length > 0) {
     const rows = Object.entries(infoTable)
       .map(
         ([key, value]) => `
-          <tr>
-            <td style="padding: 12px 16px; font-weight: 600; color: #475569; font-size: 13px; border-bottom: 1px solid #E2E8F0; width: 38%; vertical-align: top;">
-              ${key}
-            </td>
-            <td style="padding: 12px 16px; color: #0F172A; font-weight: 600; font-size: 14px; border-bottom: 1px solid #E2E8F0; text-align: right; vertical-align: top;">
-              ${value}
-            </td>
-          </tr>`
+          <div style="margin-bottom: 8px; font-size: 14px; line-height: 1.5;">
+            <span style="color: #64748B; font-weight: 500;">${key}:</span>
+            <span style="color: #0F172A; font-weight: 600; margin-left: 6px;">${value}</span>
+          </div>`
       )
       .join('');
 
     tableHtml = `
-      <div style="margin: 24px 0; background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden;">
-        <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation">
-          ${rows}
-        </table>
+      <div style="margin: 24px 0; padding: 18px 0; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0;">
+        ${rows}
       </div>
     `;
   }
 
-  // Action Button
+  // Modern action button matching reference
   const actionButtonHtml = action
     ? `
-      <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin: 28px auto;">
-        <tr>
-          <td align="center" style="border-radius: 50px;" bgcolor="#059669">
-            <a href="${action.url}" target="_blank" style="
-              display: inline-block;
-              padding: 14px 36px;
-              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-              font-size: 15px;
-              font-weight: 700;
-              color: #ffffff;
-              text-decoration: none;
-              border-radius: 50px;
-              background-color: #059669;
-              box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
-              letter-spacing: 0.3px;
-            ">
-              ${action.text} &rarr;
-            </a>
-          </td>
-        </tr>
-      </table>
-    `
-    : '';
-
-  // Security Tip Callout
-  const securityCalloutHtml = showSecurityBadge
-    ? `
-      <div style="margin-top: 28px; padding: 14px 18px; background-color: #F8FAFC; border-left: 3px solid #10B981; border-radius: 6px;">
-        <p style="margin: 0; font-size: 12px; color: #64748B; line-height: 1.5;">
-          <strong style="color: #0F172A;">Security Tip:</strong> Merchant Wealth representatives will never ask for your passwords, OTP codes, or confidential PINs via email or phone.
-        </p>
+      <div style="margin: 28px 0;">
+        <!--[if mso]>
+        <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${action.url}" style="height:48px;v-text-anchor:middle;width:240px;" arcsize="16%" stroke="f" fillcolor="#059669">
+          <w:anchorlock/>
+          <center style="color:#ffffff;font-family:sans-serif;font-size:15px;font-weight:bold;">${action.text}</center>
+        </v:roundrect>
+        <![endif]-->
+        <!--[if !mso]><!-- -->
+        <a href="${action.url}" target="_blank" style="
+          display: inline-block;
+          background-color: #059669;
+          color: #ffffff;
+          font-size: 15px;
+          font-weight: 600;
+          text-decoration: none;
+          padding: 13px 28px;
+          border-radius: 8px;
+          text-align: center;
+          box-shadow: 0 2px 4px rgba(5, 150, 105, 0.2);
+        ">
+          ${action.text}
+        </a>
+        <!--<![endif]-->
       </div>
     `
     : '';
@@ -164,86 +125,106 @@ export function generateLuxuryEmailHtml(options: LuxuryEmailOptions): string {
   </style>
   <![endif]-->
 </head>
-<body style="margin: 0; padding: 0; background-color: #0B132B; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
-  <!-- Preheader text for email clients -->
+<body style="margin: 0; padding: 0; background-color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
+  <!-- Preheader text for email inbox preview -->
   <span style="display: none !important; visibility: hidden; opacity: 0; color: transparent; height: 0; width: 0; mso-hide: all;">
     ${preheaderText}
   </span>
 
-  <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background-color: #0B132B; padding: 40px 16px;">
+  <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background-color: #F8FAFC; padding: 40px 16px;">
     <tr>
       <td align="center">
-        <!-- Main Container Card -->
-        <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" style="max-width: 580px; background-color: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.35);">
-          
-          <!-- Luxury Brand Header -->
+        <!-- Main Card Container -->
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" style="max-width: 540px; background-color: #FFFFFF; border-radius: 20px; border: 1px solid #E2E8F0; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); overflow: hidden;">
           <tr>
-            <td style="background: linear-gradient(135deg, #0B132B 0%, #1C2541 100%); padding: 36px 32px 30px; text-align: center; border-bottom: 3px solid #10B981;">
-              <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation">
+            <td style="padding: 40px 40px 36px; text-align: left;">
+              
+              <!-- Top Modern Logo Mark (Matching reference style: circular accent + pill) -->
+              <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin-bottom: 28px;">
                 <tr>
-                  <td align="center">
-                    <h1 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 26px; font-weight: 800; color: #FFFFFF; letter-spacing: 0.5px;">
-                      MERCHANT <span style="color: #34D399;">WEALTH</span>
-                    </h1>
-                    <div style="display: inline-block; margin-top: 10px; padding: 4px 14px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 20px;">
-                      <span style="font-size: 11px; font-weight: 700; color: #6EE7B7; text-transform: uppercase; letter-spacing: 1px;">
-                        ${subheading}
-                      </span>
-                    </div>
+                  <td style="vertical-align: middle;">
+                    <!-- Coral/Emerald Accent Dot -->
+                    <div style="display: inline-block; width: 14px; height: 14px; background-color: #10B981; border-radius: 50%; margin-right: 8px; vertical-align: middle;"></div>
+                    <!-- Navy Capsule Mark -->
+                    <div style="display: inline-block; width: 44px; height: 14px; background-color: #0B132B; border-radius: 7px; vertical-align: middle;"></div>
+                  </td>
+                  <td style="vertical-align: middle; padding-left: 12px;">
+                    <span style="font-size: 15px; font-weight: 800; letter-spacing: -0.3px; color: #0B132B;">
+                      Merchant <span style="color: #059669;">Wealth</span>
+                    </span>
                   </td>
                 </tr>
               </table>
-            </td>
-          </tr>
 
-          <!-- Body Content Area -->
-          <tr>
-            <td style="padding: 36px 36px 28px; color: #1E293B;">
-              <h2 style="margin: 0 0 16px; font-size: 22px; font-weight: 700; color: #0F172A; text-align: center; line-height: 1.35;">
+              <!-- Main Heading -->
+              <h1 style="margin: 0 0 16px; font-size: 24px; font-weight: 700; color: #0F172A; line-height: 1.3; letter-spacing: -0.4px;">
                 ${heading}
-              </h2>
-              
-              <div style="font-size: 15px; line-height: 1.7; color: #475569;">
+              </h1>
+
+              <!-- Paragraph Content -->
+              <div style="font-size: 15px; line-height: 1.65; color: #475569;">
                 ${contentHtml}
               </div>
 
-              ${tableHtml}
-
+              <!-- OTP Section -->
               ${otpSectionHtml}
 
+              <!-- Action Button -->
               ${actionButtonHtml}
 
-              ${securityCalloutHtml}
+              <!-- Info Table -->
+              ${tableHtml}
 
-              <!-- Formal Sign-Off -->
-              <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid #E2E8F0; font-size: 14px; color: #64748B;">
-                Warm regards,<br>
-                <strong style="color: #0F172A; font-size: 15px;">Merchant Wealth Advisory Team</strong><br>
-                <span style="font-size: 12px; color: #94A3B8;">Holistic Wealth Management & Financial Planning</span>
+              <!-- Secondary Support & Help Note -->
+              <div style="margin-top: 24px; font-size: 14px; line-height: 1.6; color: #64748B;">
+                <p style="margin: 0 0 8px;">
+                  Didn't request this? Don't worry, simply ignore this email.
+                </p>
+                <p style="margin: 0;">
+                  If you need assistance, you can always reach out to us at <a href="mailto:support@merchantwealth.in" style="color: #059669; text-decoration: underline; font-weight: 500;">support@merchantwealth.in</a>.
+                </p>
               </div>
+
+              <!-- Sign-off -->
+              <div style="margin-top: 28px; font-size: 14px; font-weight: 600; color: #0F172A;">
+                Merchant Wealth team
+              </div>
+
             </td>
           </tr>
 
-          <!-- Footer Area -->
+          <!-- Footer Area with Socials & Legal -->
           <tr>
-            <td style="background-color: #F8FAFC; padding: 24px 32px; text-align: center; border-top: 1px solid #E2E8F0;">
-              <p style="margin: 0 0 8px; font-size: 13px; color: #64748B;">
-                <a href="https://merchantwealth.in" target="_blank" style="color: #059669; text-decoration: none; font-weight: 600;">www.merchantwealth.in</a>
-                &nbsp;&bull;&nbsp;
-                <a href="mailto:support@merchantwealth.in" style="color: #64748B; text-decoration: none;">support@merchantwealth.in</a>
+            <td style="background-color: #F8FAFC; padding: 24px 40px; border-top: 1px solid #E2E8F0; text-align: center;">
+              
+              <!-- Social Links Row -->
+              <div style="margin-bottom: 12px; font-size: 13px; color: #64748B;">
+                <a href="https://merchantwealth.in" target="_blank" style="color: #475569; text-decoration: none; font-weight: 600; margin: 0 8px;">Website</a>
+                &bull;
+                <a href="https://merchantwealth.in/calculator" target="_blank" style="color: #475569; text-decoration: none; font-weight: 600; margin: 0 8px;">Calculators</a>
+                &bull;
+                <a href="https://merchantwealth.in/blog" target="_blank" style="color: #475569; text-decoration: none; font-weight: 600; margin: 0 8px;">Insights</a>
+                &bull;
+                <a href="mailto:support@merchantwealth.in" style="color: #475569; text-decoration: none; font-weight: 600; margin: 0 8px;">Support</a>
+              </div>
+
+              <!-- Registration & Legal -->
+              <p style="margin: 0 0 6px; font-size: 12px; color: #94A3B8;">
+                Copyright &copy; ${currentYear} Merchant Wealth. All rights reserved.
               </p>
-              ${
-                footerNote
-                  ? `<p style="margin: 6px 0; font-size: 11px; color: #94A3B8; line-height: 1.4;">${footerNote}</p>`
-                  : ''
-              }
-              <p style="margin: 8px 0 0; font-size: 11px; color: #94A3B8; line-height: 1.45;">
-                Mutual fund investments are subject to market risks. Read all scheme-related documents carefully before investing.<br>
-                &copy; ${currentYear} Merchant Wealth. All rights reserved.
+              <p style="margin: 0 0 8px; font-size: 12px; color: #94A3B8;">
+                <a href="https://merchantwealth.in/terms" target="_blank" style="color: #64748B; text-decoration: underline;">Terms and Conditions</a>
+                &nbsp;|&nbsp;
+                <a href="https://merchantwealth.in/privacy" target="_blank" style="color: #64748B; text-decoration: underline;">Privacy Notice</a>
               </p>
+
+              <!-- AMFI Disclaimer -->
+              <p style="margin: 10px 0 0; font-size: 11px; color: #94A3B8; line-height: 1.4;">
+                AMFI Regd. Mutual Fund Distributor. Mutual fund investments are subject to market risks. Read all scheme-related documents carefully before investing.
+              </p>
+
             </td>
           </tr>
-
         </table>
       </td>
     </tr>
@@ -252,7 +233,7 @@ export function generateLuxuryEmailHtml(options: LuxuryEmailOptions): string {
 </html>`;
 }
 
-// Export both names for backwards compatibility across existing actions
+// Export both names for 100% compatibility across existing actions
 export const generateEmailHtml = generateLuxuryEmailHtml;
 
 /* -------------------------------------------------------------------------- */
@@ -269,19 +250,18 @@ export function getSignupVerificationEmail({
   fullName?: string;
   otpCode: string;
 }) {
-  const name = fullName ? fullName.trim() : 'Valued Client';
+  const name = fullName ? fullName.trim() : 'there';
   return {
-    subject: `Your Merchant Wealth Verification Code: ${otpCode}`,
+    subject: `${otpCode} is your Merchant Wealth verification code`,
     html: generateLuxuryEmailHtml({
-      heading: 'Verify Your Email Address',
-      preheader: `Your verification code is ${otpCode}. Complete your registration with Merchant Wealth.`,
+      heading: 'Verify your email address',
+      preheader: `Your verification code is ${otpCode}. Enter it to activate your Merchant Wealth account.`,
       otpCode,
+      helperText: 'Valid for 15 minutes • Copy and paste into the verification box',
       contentHtml: `
-        <p>Dear <strong>${name}</strong>,</p>
-        <p>Welcome to <strong>Merchant Wealth</strong>. You are just one step away from accessing your personal wealth management portal and personalized investment tools.</p>
-        <p>Please enter the 6-digit verification code below on the screen to confirm your email and activate your account:</p>
+        <p style="margin: 0 0 12px;">Hi ${name},</p>
+        <p style="margin: 0;">Welcome to <strong>Merchant Wealth</strong>. Copy the following code to confirm your email and complete your registration:</p>
       `,
-      footerNote: 'If you did not initiate this registration, please disregard this email or contact support.',
     }),
   };
 }
@@ -298,20 +278,20 @@ export function getPasswordResetEmail({
   otpCode: string;
   resetUrl?: string;
 }) {
-  const name = fullName ? fullName.trim() : 'Valued Client';
+  const name = fullName ? fullName.trim() : 'there';
   return {
-    subject: `Password Reset Code: ${otpCode} - Merchant Wealth`,
+    subject: `${otpCode} is your password reset code`,
     html: generateLuxuryEmailHtml({
-      heading: 'Password Reset Request',
-      preheader: `Your password reset code is ${otpCode}.`,
+      heading: 'Reset your password',
+      preheader: `Forgot your password? We can help. Use code ${otpCode} to create your new password.`,
       otpCode,
-      action: resetUrl ? { text: 'Reset Password in Browser', url: resetUrl } : undefined,
+      helperText: 'Valid for 15 minutes • Copy and paste into the reset screen',
+      action: resetUrl ? { text: 'Reset password in browser', url: resetUrl } : undefined,
       contentHtml: `
-        <p>Dear <strong>${name}</strong>,</p>
-        <p>We received a request to reset your password for your <strong>Merchant Wealth</strong> account.</p>
-        <p>You can verify your identity using the 6-digit code below, or click the button to set a new password:</p>
+        <p style="margin: 0 0 12px;">Hi ${name},</p>
+        <p style="margin: 0 0 12px;">Forgot your password? We can help. Copy the following code and create your new password:</p>
+        ${resetUrl ? '<p style="margin: 0;">If you are on your computer or mobile device, you can also click the button below to reset directly:</p>' : ''}
       `,
-      footerNote: 'If you did not request a password reset, your account is safe and no changes have been made.',
     }),
   };
 }
@@ -326,23 +306,17 @@ export function getWelcomeEmail({
   fullName?: string;
   dashboardUrl?: string;
 }) {
-  const name = fullName ? fullName.trim() : 'Valued Client';
+  const name = fullName ? fullName.trim() : 'there';
   return {
-    subject: 'Welcome to Merchant Wealth - Your Financial Future Begins',
+    subject: 'Welcome to Merchant Wealth - Account Activated',
     html: generateLuxuryEmailHtml({
-      heading: 'Welcome to Merchant Wealth',
-      preheader: 'Your account is verified and ready. Explore your financial planning tools today.',
-      action: { text: 'Go to Your Dashboard', url: dashboardUrl },
+      heading: 'Your account is ready',
+      preheader: 'Your Merchant Wealth account has been verified successfully.',
+      action: { text: 'Go to your dashboard', url: dashboardUrl },
       contentHtml: `
-        <p>Dear <strong>${name}</strong>,</p>
-        <p>Congratulations! Your Merchant Wealth client account has been successfully verified.</p>
-        <p>As a registered member, you now have access to:</p>
-        <ul style="padding-left: 20px; margin: 12px 0; color: #334155;">
-          <li style="margin-bottom: 8px;"><strong>Interactive SIP & Lumpsum Calculators</strong> with real compounding projections.</li>
-          <li style="margin-bottom: 8px;"><strong>Risk Profile Assessments</strong> tailored to your financial timeline.</li>
-          <li style="margin-bottom: 8px;"><strong>Direct Advisory Consultation</strong> with our AMFI-registered experts.</li>
-        </ul>
-        <p>Click below to log in and start planning your financial goals.</p>
+        <p style="margin: 0 0 12px;">Hi ${name},</p>
+        <p style="margin: 0 0 12px;">We have verified your email and your <strong>Merchant Wealth</strong> client portal is now active.</p>
+        <p style="margin: 0;">You can now track your mutual fund goals, calculate compounding returns, and consult with our AMFI-registered advisory team anytime.</p>
       `,
     }),
   };
@@ -367,14 +341,12 @@ export function getInquiryAdminEmail({
   preferredContact?: string;
 }) {
   return {
-    subject: `New Inquiry: ${subject} - from ${name}`,
+    subject: `New Inquiry: ${subject} (${name})`,
     html: generateLuxuryEmailHtml({
-      heading: 'New Client Inquiry Received',
-      subheading: 'Client Support Portal',
+      heading: 'New inquiry received',
       contentHtml: `
-        <p>A new client inquiry has been submitted via the Merchant Wealth website.</p>
-        <p><strong>Message Details:</strong></p>
-        <div style="padding: 16px; background-color: #F8FAFC; border-radius: 8px; border-left: 3px solid #059669; font-size: 14px; line-height: 1.6; color: #1E293B;">
+        <p style="margin: 0 0 12px;">You have received a new inquiry from <strong>${name}</strong>.</p>
+        <div style="background-color: #F8FAFC; border-left: 3px solid #10B981; padding: 14px 16px; border-radius: 6px; font-size: 14px; color: #1E293B; line-height: 1.5;">
           ${message.replace(/\n/g, '<br/>')}
         </div>
       `,
@@ -386,10 +358,9 @@ export function getInquiryAdminEmail({
         'Preferred Contact': preferredContact || 'Email',
       },
       action: {
-        text: 'Manage Inquiries in Admin Panel',
+        text: 'Reply via Admin Panel',
         url: 'https://merchantwealth.in/admin?tab=inquiries',
       },
-      footerNote: 'Merchant Wealth Internal Advisory Notification',
     }),
   };
 }
@@ -405,21 +376,19 @@ export function getInquiryUserConfirmationEmail({
   subject: string;
 }) {
   return {
-    subject: `We Received Your Inquiry: ${subject} - Merchant Wealth`,
+    subject: `We received your message: ${subject}`,
     html: generateLuxuryEmailHtml({
-      heading: 'Thank You for Contacting Us',
-      preheader: 'We have received your message and an AMFI-registered advisor will reach out shortly.',
-      contentHtml: `
-        <p>Dear <strong>${name}</strong>,</p>
-        <p>Thank you for reaching out to <strong>Merchant Wealth</strong> regarding <em>"${subject}"</em>.</p>
-        <p>We have safely received your inquiry. One of our AMFI-registered wealth advisors is reviewing your request and will contact you within <strong>24 business hours</strong>.</p>
-        <p>In the meantime, feel free to explore our financial calculators and research articles on our website.</p>
-      `,
+      heading: 'We have received your message',
+      preheader: 'Thank you for reaching out to Merchant Wealth.',
       action: {
         text: 'Explore Mutual Fund Calculators',
         url: 'https://merchantwealth.in/calculator',
       },
-      footerNote: 'This is an automated confirmation of your inquiry.',
+      contentHtml: `
+        <p style="margin: 0 0 12px;">Hi ${name},</p>
+        <p style="margin: 0 0 12px;">Thank you for contacting <strong>Merchant Wealth</strong> regarding <em>"${subject}"</em>.</p>
+        <p style="margin: 0;">An AMFI-registered advisor is reviewing your request and will get back to you within 24 business hours.</p>
+      `,
     }),
   };
 }
@@ -437,23 +406,20 @@ export function getInquiryReplyEmail({
   replyContent: string;
 }) {
   return {
-    subject: `Re: ${subject} - Merchant Wealth Advisory`,
+    subject: `Re: ${subject} - Merchant Wealth`,
     html: generateLuxuryEmailHtml({
-      heading: 'Update Regarding Your Inquiry',
-      subheading: 'Advisory Consultation Support',
+      heading: 'Response to your inquiry',
       contentHtml: `
-        <p>Dear <strong>${userName}</strong>,</p>
-        <p>Thank you for your patience. Here is the response from our advisory team regarding your inquiry:</p>
-        <div style="padding: 18px; margin: 18px 0; background-color: #F8FAFC; border-radius: 10px; border-left: 3px solid #10B981; font-size: 15px; line-height: 1.65; color: #0F172A;">
+        <p style="margin: 0 0 12px;">Hi ${userName},</p>
+        <div style="background-color: #F8FAFC; border-left: 3px solid #10B981; padding: 16px; border-radius: 8px; font-size: 15px; line-height: 1.6; color: #0F172A; margin: 16px 0;">
           ${replyContent.replace(/\n/g, '<br/>')}
         </div>
-        <p>If you have any further questions or would like to schedule a 1-on-1 portfolio review, simply reply to this email.</p>
+        <p style="margin: 0;">If you have any further questions, feel free to reply directly to this email.</p>
       `,
       action: {
         text: 'Visit Client Portal',
         url: 'https://merchantwealth.in/dashboard',
       },
-      footerNote: 'Direct consultation provided by Merchant Wealth.',
     }),
   };
 }
@@ -466,28 +432,20 @@ export function getNewsletterWelcomeEmail({
 }: {
   name?: string;
 }) {
-  const clientName = name ? name.trim() : 'Valued Investor';
+  const clientName = name ? name.trim() : 'there';
   return {
-    subject: 'Welcome to Merchant Wealth Financial Insights',
+    subject: 'You are subscribed to Merchant Wealth Insights',
     html: generateLuxuryEmailHtml({
-      heading: 'You Are Subscribed',
-      subheading: 'Curated Market Intelligence',
-      contentHtml: `
-        <p>Dear <strong>${clientName}</strong>,</p>
-        <p>Thank you for subscribing to the <strong>Merchant Wealth Weekly Insights</strong> newsletter.</p>
-        <p>You will now receive expert analyses covering:</p>
-        <ul style="padding-left: 20px; margin: 12px 0; color: #334155;">
-          <li style="margin-bottom: 8px;">Macro-economic market trends and quarterly earnings reviews.</li>
-          <li style="margin-bottom: 8px;">Systematic Investment Plan (SIP) strategies for long-term wealth creation.</li>
-          <li style="margin-bottom: 8px;">Tax-saving mutual funds (ELSS) and asset allocation recommendations.</li>
-        </ul>
-        <p>Stay informed and stay ahead on your path to financial freedom.</p>
-      `,
+      heading: 'You are subscribed',
       action: {
-        text: 'Read Latest Insights',
+        text: 'Read latest articles',
         url: 'https://merchantwealth.in/blog',
       },
-      footerNote: 'You received this email because you subscribed on merchantwealth.in.',
+      contentHtml: `
+        <p style="margin: 0 0 12px;">Hi ${clientName},</p>
+        <p style="margin: 0 0 12px;">Thank you for subscribing to <strong>Merchant Wealth Weekly Insights</strong>.</p>
+        <p style="margin: 0;">You will receive curated market analyses, SIP investment strategies, and mutual fund guides directly in your inbox.</p>
+      `,
     }),
   };
 }
@@ -509,10 +467,9 @@ export function getNewsletterAdminEmail({
   return {
     subject: `New Newsletter Subscriber: ${name}`,
     html: generateLuxuryEmailHtml({
-      heading: 'New Newsletter Subscriber',
-      subheading: 'Audience Growth Notification',
+      heading: 'New newsletter subscriber',
       contentHtml: `
-        <p>A new investor has subscribed to the Merchant Wealth newsletter.</p>
+        <p style="margin: 0 0 12px;">A new reader has joined the Merchant Wealth mailing list.</p>
       `,
       infoTable: {
         Subscriber: name,
@@ -521,10 +478,9 @@ export function getNewsletterAdminEmail({
         Preference: preference || 'Email',
       },
       action: {
-        text: 'View Subscribers in Admin Panel',
+        text: 'View in Admin Panel',
         url: 'https://merchantwealth.in/admin?tab=newsletter',
       },
-      footerNote: 'Merchant Wealth Internal Notification',
     }),
   };
 }
