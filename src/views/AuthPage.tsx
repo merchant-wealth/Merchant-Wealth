@@ -280,11 +280,11 @@ export default function AuthPage() {
 
             {/* Email Field */}
             <div className="space-y-2 p-1 mb-4">
-              <Label htmlFor="email">{isLogin ? 'Email or Admin Username' : 'Email Address'}</Label>
+              <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
-                type="text"
-                placeholder={isLogin ? 'name@example.com or admin' : 'name@example.com'}
+                type="email"
+                placeholder="name@example.com"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 required
