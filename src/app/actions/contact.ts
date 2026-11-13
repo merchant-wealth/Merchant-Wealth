@@ -32,7 +32,7 @@ export async function submitContactForm(data: ContactData) {
 
     // 1. Insert into Database
     const { error: dbError } = await supabase
-      .from("contact_submissions")
+      .from("inquiries")
       .insert({
         name: data.name,
         email: data.email,
@@ -92,7 +92,7 @@ export async function replyToMessage(
     // 1. Update Status in Database (Using Admin Client if available to ensure permission)
     const client = adminSupabase || supabase;
     const { error: dbError } = await client
-      .from("contact_submissions")
+      .from("inquiries")
       .update({ status: "replied" })
       .eq("id", submissionId);
 
@@ -139,7 +139,7 @@ export async function getContactSubmissions() {
     }
 
     const { data, error } = await adminSupabase
-      .from("contact_submissions")
+      .from("inquiries")
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -156,7 +156,7 @@ export async function updateSubmissionStatus(id: string, status: string) {
   try {
     const client = adminSupabase || supabase;
     const { error } = await client
-      .from("contact_submissions")
+      .from("inquiries")
       .update({ status })
       .eq("id", id);
 

@@ -93,9 +93,9 @@ const UserManagement = () => {
     try {
       setLoading(true);
 
-      // Load user profiles
+      // Load users
       const { data: profilesData, error: profilesError } = await supabase
-        .from('profiles')
+        .from('users' as any)
         .select('*')
         .order('created_at', { ascending: false });
 
@@ -183,8 +183,8 @@ const UserManagement = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>User Profiles</CardTitle>
-          <CardDescription>All registered user profiles</CardDescription>
+          <CardTitle>Registered Users</CardTitle>
+          <CardDescription>All registered users</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>

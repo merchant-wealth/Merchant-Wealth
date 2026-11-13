@@ -121,18 +121,18 @@ export default function ClientDashboard() {
       }
       const [goalsRes, recsRes, reviewsRes, riskRes, blogsRes] = await Promise.allSettled([
         supabase
-          .from('client_goals')
+          .from('goals' as any)
           .select('*')
           .eq('user_id', user.id)
           .order('created_at', { ascending: false }),
         supabase
-          .from('client_recommendations')
+          .from('recommendations' as any)
           .select('*')
           .eq('user_id', user.id)
           .eq('is_active', true)
           .order('priority', { ascending: true }),
         supabase
-          .from('yearly_reviews')
+          .from('reviews' as any)
           .select('*')
           .eq('user_id', user.id)
           .order('review_year', { ascending: false }),

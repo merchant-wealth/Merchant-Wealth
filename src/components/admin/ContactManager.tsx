@@ -58,7 +58,7 @@ const ContactManager = () => {
             .channel('contact_changes_manager')
             .on(
                 'postgres_changes',
-                { event: '*', schema: 'public', table: 'contact_submissions' },
+                { event: '*', schema: 'public', table: 'inquiries' },
                 () => {
                     fetchSubmissions();
                 }

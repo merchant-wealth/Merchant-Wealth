@@ -92,7 +92,7 @@ export default function YearlyReviewsPage() {
     try {
       setIsLoading(true);
       const { data, error } = await supabase
-        .from("yearly_reviews")
+        .from("reviews" as any)
         .select("*")
         .eq("user_id", user.id)
         .order("review_year", { ascending: false });

@@ -47,7 +47,7 @@ function AppSidebarInner({ ...props }: React.ComponentProps<typeof Sidebar>) {
         if (isAdmin) {
             import("@/integrations/supabase/client").then(({ supabase }) => {
                 supabase
-                    .from("contact_submissions")
+                    .from("inquiries" as any)
                     .select("*", { count: "exact", head: true })
                     .eq("status", "new")
                     .then(({ count }) => {

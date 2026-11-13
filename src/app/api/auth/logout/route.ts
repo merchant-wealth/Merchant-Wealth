@@ -9,7 +9,7 @@ export async function POST() {
     const token = cookieStore.get(COOKIE_NAME)?.value;
 
     if (token) {
-      await prisma.user_sessions.deleteMany({
+      await prisma.sessions.deleteMany({
         where: { token },
       }).catch(() => {});
     }

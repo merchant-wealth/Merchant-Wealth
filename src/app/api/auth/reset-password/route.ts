@@ -59,7 +59,7 @@ export async function POST(request: Request) {
     });
 
     // Invalidate existing sessions for security
-    await prisma.user_sessions.deleteMany({
+    await prisma.sessions.deleteMany({
       where: { user_id: user.id },
     }).catch(() => {});
 

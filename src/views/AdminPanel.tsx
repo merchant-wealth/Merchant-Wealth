@@ -63,11 +63,11 @@ const AdminDashboard = () => {
       setLoading(true);
 
       const { count: clientCount } = await supabase
-        .from('profiles')
+        .from('users' as any)
         .select('*', { count: 'exact', head: true });
 
       const { count: goalCount } = await supabase
-        .from('client_goals')
+        .from('goals' as any)
         .select('*', { count: 'exact', head: true });
 
       const { count: blogCount } = await supabase
@@ -75,7 +75,7 @@ const AdminDashboard = () => {
         .select('*', { count: 'exact', head: true });
 
       const { count: reviewCount } = await supabase
-        .from('yearly_reviews')
+        .from('reviews' as any)
         .select('*', { count: 'exact', head: true });
 
       setStats({

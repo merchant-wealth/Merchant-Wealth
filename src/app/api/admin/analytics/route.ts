@@ -9,7 +9,7 @@ export async function GET() {
         const totalClients = await prisma.users.count();
 
         // 2. Client Goals
-        const clientGoals = await prisma.client_goals.findMany({
+        const clientGoals = await prisma.goals.findMany({
             select: {
                 id: true,
                 goal_name: true,
@@ -22,7 +22,7 @@ export async function GET() {
             take: 10,
         });
 
-        const activeGoalsCount = await prisma.client_goals.count();
+        const activeGoalsCount = await prisma.goals.count();
         const totalTargetCorpus = clientGoals.reduce((sum, g) => sum + Number(g.target_amount || 0), 0);
         const totalAccumulated = clientGoals.reduce((sum, g) => sum + Number(g.current_corpus || 0), 0);
 
@@ -56,7 +56,7 @@ export async function GET() {
         }));
 
         // 4. Contact Inquiries & Leads
-        const contactSubmissions = await prisma.contact_submissions.findMany({
+        const contactSubmissions = await prisma.inquiries.findMany({
             select: {
                 id: true,
                 name: true,
@@ -71,7 +71,7 @@ export async function GET() {
             take: 10,
         });
 
-        const totalInquiries = await prisma.contact_submissions.count();
+        const totalInquiries = await prisma.inquiries.count();
         const unreadInquiries = contactSubmissions.filter((c) => c.status === "new").length;
 
         // 5. Generate Real Monthly Timeline from database activity

@@ -29,17 +29,17 @@ model users {
   created_at              DateTime  @default(now()) @db.Timestamptz(6)
   updated_at              DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
 
-  sessions               user_sessions[]
-  blogs                  blogs[]
-  client_goals           client_goals[]
-  client_recommendations client_recommendations[]
-  risk_assessments       risk_assessments[]
-  yearly_reviews         yearly_reviews[]
+  sessions         sessions[]
+  blogs            blogs[]
+  goals            goals[]
+  recommendations  recommendations[]
+  risk_assessments risk_assessments[]
+  reviews          reviews[]
 
   @@map("users")
 }
 
-model user_sessions {
+model sessions {
   id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   user_id    String   @db.Uuid
   token      String   @unique @db.VarChar(255)
@@ -49,7 +49,7 @@ model user_sessions {
 
   @@index([user_id])
   @@index([token])
-  @@map("user_sessions")
+  @@map("sessions")
 }
 
 model blogs {
@@ -74,7 +74,7 @@ model blogs {
   @@map("blogs")
 }
 
-model client_goals {
+model goals {
   id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   user_id        String   @db.Uuid
   goal_name      String
@@ -84,10 +84,10 @@ model client_goals {
   created_at     DateTime @default(now()) @db.Timestamptz(6)
   user           users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
-  @@map("client_goals")
+  @@map("goals")
 }
 
-model client_recommendations {
+model recommendations {
   id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   user_id             String   @db.Uuid
   recommendation_text String
@@ -97,10 +97,10 @@ model client_recommendations {
   created_at          DateTime @default(now()) @db.Timestamptz(6)
   user                users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
-  @@map("client_recommendations")
+  @@map("recommendations")
 }
 
-model contact_submissions {
+model inquiries {
   id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name              String
   email             String
@@ -112,7 +112,7 @@ model contact_submissions {
   created_at        DateTime @default(now()) @db.Timestamptz(6)
   updated_at        DateTime @default(now()) @updatedAt @db.Timestamptz(6)
 
-  @@map("contact_submissions")
+  @@map("inquiries")
 }
 
 model daily_stats {
@@ -125,7 +125,7 @@ model daily_stats {
   @@map("daily_stats")
 }
 
-model newsletter_subscribers {
+model subscribers {
   id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email      String    @unique
   name       String?
@@ -135,7 +135,7 @@ model newsletter_subscribers {
   created_at DateTime? @default(now()) @db.Timestamptz(6)
   updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz(6)
 
-  @@map("newsletter_subscribers")
+  @@map("subscribers")
 }
 
 model risk_assessments {
@@ -162,7 +162,7 @@ model risk_assessments {
   @@map("risk_assessments")
 }
 
-model yearly_reviews {
+model reviews {
   id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   user_id        String   @db.Uuid
   review_year    Int
@@ -172,5 +172,5 @@ model yearly_reviews {
   created_at     DateTime @default(now()) @db.Timestamptz(6)
   user           users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
-  @@map("yearly_reviews")
+  @@map("reviews")
 }

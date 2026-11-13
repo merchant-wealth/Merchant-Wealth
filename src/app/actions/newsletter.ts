@@ -30,7 +30,7 @@ export async function subscribeToNewsletter(data: SubscriberData) {
 
         // Check if already exists
         const { data: existing } = await client
-            .from("newsletter_subscribers")
+            .from("subscribers")
             .select("id")
             .eq("email", data.email)
             .single();
@@ -40,7 +40,7 @@ export async function subscribeToNewsletter(data: SubscriberData) {
         }
 
         const { error: dbError } = await client
-            .from("newsletter_subscribers")
+            .from("subscribers")
             .insert({
                 name: data.name,
                 email: data.email,
@@ -98,7 +98,7 @@ export async function getNewsletterSubscribers() {
         }
 
         const { data, error } = await adminSupabase
-            .from("newsletter_subscribers")
+            .from("subscribers")
             .select("*")
             .order("created_at", { ascending: false });
 
@@ -118,7 +118,7 @@ export async function deleteSubscriber(id: string) {
         }
 
         const { error } = await adminSupabase
-            .from("newsletter_subscribers")
+            .from("subscribers")
             .delete()
             .eq("id", id);
 

@@ -102,7 +102,7 @@ export default function FinancialGoalsPage() {
     try {
       setIsLoading(true);
       const { data, error } = await supabase
-        .from("client_goals")
+        .from("goals" as any)
         .select("*")
         .eq("user_id", user.id)
         .order("target_year", { ascending: true });
@@ -215,7 +215,7 @@ export default function FinancialGoalsPage() {
       if (editingGoal) {
         // Update
         const { error } = await supabase
-          .from("client_goals")
+          .from("goals" as any)
           .update({
             goal_name: formName.trim(),
             target_amount: targetAmountNum,
@@ -230,7 +230,7 @@ export default function FinancialGoalsPage() {
       } else {
         // Insert
         const { error } = await supabase
-          .from("client_goals")
+          .from("goals" as any)
           .insert({
             user_id: user.id,
             goal_name: formName.trim(),
@@ -262,7 +262,7 @@ export default function FinancialGoalsPage() {
     if (!goalToDelete) return;
     try {
       const { error } = await supabase
-        .from("client_goals")
+        .from("goals" as any)
         .delete()
         .eq("id", goalToDelete.id);
 

@@ -63,7 +63,7 @@ export async function POST(request: Request) {
 
       // Store in DB session table
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
-      await prisma.user_sessions.create({
+      await prisma.sessions.create({
         data: {
           user_id: updatedUser.id,
           token,

@@ -37,7 +37,7 @@ export async function GET(request: Request) {
         last_login_at: true,
         _count: {
           select: {
-            client_goals: true,
+            goals: true,
             risk_assessments: true,
           },
         },

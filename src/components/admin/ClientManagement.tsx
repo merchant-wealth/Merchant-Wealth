@@ -89,9 +89,9 @@ const ClientManagement = () => {
     try {
       setLoading(true);
 
-      // Load clients (profiles)
+      // Load clients (users)
       const { data: clientsData, error: clientsError } = await supabase
-        .from('profiles')
+        .from('users' as any)
         .select('*')
         .order('full_name');
 
@@ -100,7 +100,7 @@ const ClientManagement = () => {
 
       // Load goals
       const { data: goalsData, error: goalsError } = await supabase
-        .from('client_goals')
+        .from('goals' as any)
         .select('*')
         .order('created_at', { ascending: false });
 
@@ -121,7 +121,7 @@ const ClientManagement = () => {
 
       // Load recommendations
       const { data: recommendationsData, error: recommendationsError } = await supabase
-        .from('client_recommendations')
+        .from('recommendations' as any)
         .select('*')
         .order('created_at', { ascending: false });
 
@@ -142,7 +142,7 @@ const ClientManagement = () => {
 
       // Load reviews
       const { data: reviewsData, error: reviewsError } = await supabase
-        .from('yearly_reviews')
+        .from('reviews' as any)
         .select('*')
         .order('review_year', { ascending: false });
 
@@ -176,7 +176,7 @@ const ClientManagement = () => {
   const handleCreateGoal = async () => {
     try {
       const { error } = await supabase
-        .from('client_goals')
+        .from('goals' as any)
         .insert([{
           user_id: goalForm.user_id,
           goal_name: goalForm.goal_name,
@@ -214,7 +214,7 @@ const ClientManagement = () => {
   const handleCreateRecommendation = async () => {
     try {
       const { error } = await supabase
-        .from('client_recommendations')
+        .from('recommendations' as any)
         .insert([recommendationForm]);
 
       if (error) throw error;
@@ -245,7 +245,7 @@ const ClientManagement = () => {
   const handleCreateReview = async () => {
     try {
       const { error } = await supabase
-        .from('yearly_reviews')
+        .from('reviews' as any)
         .insert([reviewForm]);
 
       if (error) throw error;
@@ -277,7 +277,7 @@ const ClientManagement = () => {
   const handleDeleteGoal = async (id: string) => {
     try {
       const { error } = await supabase
-        .from('client_goals')
+        .from('goals' as any)
         .delete()
         .eq('id', id);
 
@@ -302,7 +302,7 @@ const ClientManagement = () => {
   const handleDeleteRecommendation = async (id: string) => {
     try {
       const { error } = await supabase
-        .from('client_recommendations')
+        .from('recommendations' as any)
         .delete()
         .eq('id', id);
 
@@ -327,7 +327,7 @@ const ClientManagement = () => {
   const handleDeleteReview = async (id: string) => {
     try {
       const { error } = await supabase
-        .from('yearly_reviews')
+        .from('reviews' as any)
         .delete()
         .eq('id', id);
 
