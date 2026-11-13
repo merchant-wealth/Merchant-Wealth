@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, ArrowRight, CheckCircle, Mail, AlertCircle, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { getSiteURL } from '@/lib/auth-url';
 import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp";
@@ -59,7 +60,7 @@ export default function AuthPage() {
     setLoading(true);
     try {
       const emailTrimmed = forgotEmail.trim();
-      const redirectUrl = `${window.location.origin}/auth?reset=true`;
+      const redirectUrl = `${getSiteURL()}auth?reset=true`;
 
       // 1. Trigger Supabase official password reset
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(emailTrimmed, {
@@ -280,7 +281,7 @@ export default function AuthPage() {
           email,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/`,
+            emailRedirectTo: getSiteURL(),
             data: { full_name: fullName }
           }
         });
@@ -357,7 +358,7 @@ export default function AuthPage() {
     if (!confirmationEmail && !email) return;
     setLoading(true);
     const targetEmail = confirmationEmail || email;
-    const { error } = await supabase.auth.resend({ type: 'signup', email: targetEmail, options: { emailRedirectTo: `${window.location.origin}/` } });
+    const { error } = await supabase.auth.resend({ type: 'signup', email: targetEmail, options: { emailRedirectTo: getSiteURL() } });
     setLoading(false);
     if (error) toast({ variant: "destructive", title: "Failed", description: error.message });
     else toast({ title: "Sent", description: "Check your email for the code." });

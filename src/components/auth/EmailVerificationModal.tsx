@@ -6,6 +6,7 @@ import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/comp
 import { Loader2, Mail, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { getSiteURL } from '@/lib/auth-url';
 
 export default function EmailVerificationModal() {
     const { user, refreshUser } = useAuth(); // Assuming refreshUser exists, if not we rely on session updates
@@ -51,7 +52,7 @@ export default function EmailVerificationModal() {
     const handleResend = async () => {
         if (!user?.email) return;
         setLoading(true);
-        const { error } = await supabase.auth.resend({ type: 'signup', email: user.email, options: { emailRedirectTo: `${window.location.origin}/dashboard` } });
+        const { error } = await supabase.auth.resend({ type: 'signup', email: user.email, options: { emailRedirectTo: `${getSiteURL()}dashboard` } });
         setLoading(false);
         if (error) toast({ variant: "destructive", title: "Failed", description: error.message });
         else toast({ title: "Code sent", description: "Check your email." });
