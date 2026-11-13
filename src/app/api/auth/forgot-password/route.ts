@@ -44,7 +44,7 @@ export async function POST(request: Request) {
         html: emailData.html,
       });
 
-      console.log(`[Forgot Password] OTP generated for ${emailClean}: ${otp} (Mail sent: ${mailRes.success})`);
+      console.log(`[Forgot Password] Password reset email dispatched to ${emailClean} (Sent: ${mailRes.success})`);
     }
 
     return NextResponse.json({

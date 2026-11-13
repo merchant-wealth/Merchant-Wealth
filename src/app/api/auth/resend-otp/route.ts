@@ -45,7 +45,7 @@ export async function POST(request: Request) {
         html: emailData.html,
       });
 
-      console.log(`[Resend OTP Signup] Sent to ${emailClean}: ${otp}`);
+      console.log(`[Resend OTP Signup] Verification code dispatched to ${emailClean}`);
     } else {
       await prisma.users.update({
         where: { id: user.id },
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
         html: emailData.html,
       });
 
-      console.log(`[Resend OTP Reset] Sent to ${emailClean}: ${otp}`);
+      console.log(`[Resend OTP Reset] Reset code dispatched to ${emailClean}`);
     }
 
     return NextResponse.json({

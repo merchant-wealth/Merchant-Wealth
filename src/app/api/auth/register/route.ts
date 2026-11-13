@@ -90,7 +90,7 @@ export async function POST(request: Request) {
       html: emailData.html,
     });
 
-    console.log(`[Auth Register] OTP generated for ${emailClean}: ${otp} (Mail sent: ${mailRes.success})`);
+    console.log(`[Auth Register] Verification email dispatched to ${emailClean} (Sent: ${mailRes.success})`);
 
     return NextResponse.json({
       success: true,
