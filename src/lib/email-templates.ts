@@ -286,11 +286,11 @@ export function getPasswordResetEmail({
       preheader: `Forgot your password? We can help. Use code ${otpCode} to create your new password.`,
       otpCode,
       helperText: 'Valid for 15 minutes • Copy and paste into the reset screen',
-      action: resetUrl ? { text: 'Reset password in browser', url: resetUrl } : undefined,
+      action: resetUrl ? { text: 'Visit app', url: resetUrl } : undefined,
       contentHtml: `
         <p style="margin: 0 0 12px;">Hi ${name},</p>
         <p style="margin: 0 0 12px;">Forgot your password? We can help. Copy the following code and create your new password:</p>
-        ${resetUrl ? '<p style="margin: 0;">If you are on your computer or mobile device, you can also click the button below to reset directly:</p>' : ''}
+        ${resetUrl ? `<p style="margin: 0;">If you're on your mobile device, use the button below to go directly to our app:</p>` : ''}
       `,
     }),
   };
