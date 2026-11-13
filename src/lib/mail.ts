@@ -1,21 +1,5 @@
 import nodemailer from 'nodemailer';
 
-const host = process.env.SMTP_HOST || 'smtp-relay.brevo.com';
-const port = Number(process.env.SMTP_PORT) || 587;
-const user = process.env.SMTP_USER;
-const pass = process.env.SMTP_PASS;
-
-const transporter = nodemailer.createTransport({
-  host,
-  port,
-  secure: port === 465,
-  auth: user && pass ? { user, pass } : undefined,
-  // Reasonable timeouts so requests don't hang indefinitely if SMTP server is down
-  connectionTimeout: 8000,
-  greetingTimeout: 8000,
-  socketTimeout: 10000,
-});
-
 export const sendEmail = async ({
   to,
   subject,
@@ -28,15 +12,32 @@ export const sendEmail = async ({
   replyTo?: string;
 }): Promise<{ success: boolean; messageId?: string; error?: string }> => {
   try {
-    if (!user || !pass) {
-      console.warn('[Email System] SMTP credentials not set. Simulated email sent to:', to);
+    const host = process.env.SMTP_HOST || 'smtp-relay.brevo.com';
+    const port = Number(process.env.SMTP_PORT) || 587;
+    const user = process.env.SMTP_USER;
+    const pass = process.env.SMTP_PASS;
+    const fromEmail = process.env.SMTP_FROM_EMAIL || 'no-reply@merchantwealth.in';
+    const fromName = process.env.SMTP_FROM_NAME || 'Merchant Wealth';
+
+    if (!user || !pass || pass.trim() === '') {
+      console.warn(`[Email System] SMTP_PASS is empty or credentials not set. Simulated email sent to: ${to}`);
       return { success: true, messageId: 'simulated-dev-id' };
     }
 
+    const transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      auth: { user, pass },
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 10000,
+    });
+
     const info = await transporter.sendMail({
-      from: '"Merchant Wealth" <no-reply@merchantwealth.in>',
+      from: `"${fromName}" <${fromEmail}>`,
       to,
-      replyTo: replyTo || 'support@merchantwealth.in',
+      replyTo: replyTo || fromEmail || 'support@merchantwealth.in',
       subject,
       html,
     });
