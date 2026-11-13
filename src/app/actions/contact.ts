@@ -2,7 +2,11 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { sendEmail, sendSupportEmail } from "@/lib/mail";
-import { generateEmailHtml } from "@/lib/email-templates";
+import {
+  getInquiryAdminEmail,
+  getInquiryUserConfirmationEmail,
+  getInquiryReplyEmail,
+} from "@/lib/email-templates";
 
 // Initialize Supabase Client for Public Actions
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -48,32 +52,33 @@ export async function submitContactForm(data: ContactData) {
     // 2. Send Notification to Admin
     const adminEmail = process.env.ADMIN_EMAIL;
     if (adminEmail) {
-      const emailHtml = generateEmailHtml({
-        heading: "New Inquiry Received",
-        subheading: "Contact Form Submission",
-        content: `You have received a new message from <strong>${data.name}</strong>.<br/><br/>
-                          <strong>Message:</strong><br/>
-                          ${data.message.replace(/\n/g, '<br/>')}`,
-        infoTable: {
-          "Subject": data.subject,
-          "Email": data.email,
-          "Phone": data.phone || "Not Provided",
-          "Preferred Contact": data.preferredContact || "Any"
-        },
-        action: {
-          text: "Reply via Admin Panel",
-          url: "https://merchantwealth.in/admin" // Or localhost for dev
-        },
-        footerText: "This is an automated notification."
+      const adminMail = getInquiryAdminEmail({
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        subject: data.subject,
+        message: data.message,
+        preferredContact: data.preferredContact,
       });
 
-      await sendEmail({
+      sendEmail({
         to: adminEmail,
-        subject: `New Inquiry: ${data.subject}`,
-        html: emailHtml,
+        subject: adminMail.subject,
+        html: adminMail.html,
         replyTo: data.email,
-      });
+      }).catch(() => {});
     }
+
+    // 3. Send Luxury Confirmation Email to the Client
+    const userMail = getInquiryUserConfirmationEmail({
+      name: data.name,
+      subject: data.subject,
+    });
+    sendEmail({
+      to: data.email,
+      subject: userMail.subject,
+      html: userMail.html,
+    }).catch(() => {});
 
     return { success: true };
   } catch (error: any) {
@@ -98,20 +103,17 @@ export async function replyToMessage(
 
     if (dbError) throw new Error(`Database Update Error: ${dbError.message}`);
 
-    // 2. Send Reply Email to User
-    const emailHtml = generateEmailHtml({
-      heading: "Response to Your Inquiry",
-      subheading: "Support Team",
-      content: `Dear ${userName},<br/><br/>
-                      ${replyContent.replace(/\n/g, '<br/>')}<br/><br/>
-                      We hope this answers your query. Feel free to reply to this email if you have more questions.`,
-      footerText: "Thank you for choosing Merchant Wealth."
+    // 2. Send Reply Email to User using Global Luxury Template
+    const replyMail = getInquiryReplyEmail({
+      userName,
+      subject: "Your Inquiry with Merchant Wealth",
+      replyContent,
     });
 
     const emailResult = await sendSupportEmail({
       to: userEmail,
-      subject: "Re: Your Inquiry - Merchant Wealth",
-      html: emailHtml,
+      subject: replyMail.subject,
+      html: replyMail.html,
     });
 
     if (!emailResult.success) {

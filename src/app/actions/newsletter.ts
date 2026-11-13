@@ -2,7 +2,10 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { sendEmail } from "@/lib/mail";
-import { generateEmailHtml } from "@/lib/email-templates";
+import {
+    getNewsletterAdminEmail,
+    getNewsletterWelcomeEmail,
+} from "@/lib/email-templates";
 
 // Initialize Supabase Client
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -51,38 +54,33 @@ export async function subscribeToNewsletter(data: SubscriberData) {
 
         if (dbError) throw new Error(`Database Error: ${dbError.message}`);
 
-        // 2. Send Admin Notification
+        // 2. Send Admin Notification using Global Luxury Template
         const adminEmail = process.env.ADMIN_EMAIL;
-        console.log("Attempting to send notification. Admin Email:", adminEmail ? "Set" : "Not Set");
-
         if (adminEmail) {
-            const emailHtml = generateEmailHtml({
-                heading: "New Newsletter Subscriber",
-                subheading: "A new user has joined the list",
-                content: `<strong>${data.name}</strong> has subscribed to the newsletter.`,
-                infoTable: {
-                    "Name": data.name,
-                    "Email": data.email,
-                    "Phone": data.phone,
-                    "Preference": data.preference
-                },
-                action: {
-                    text: "Manage Subscribers",
-                    url: "https://merchantwealth.in/admin?tab=newsletter"
-                },
-                footerText: "Merchant Wealth Automated System"
+            const adminMail = getNewsletterAdminEmail({
+                name: data.name,
+                email: data.email,
+                phone: data.phone,
+                preference: data.preference,
             });
 
-            const emailResult = await sendEmail({
+            sendEmail({
                 to: adminEmail,
-                subject: `New Subscriber: ${data.name}`,
-                html: emailHtml,
-            });
-
-            console.log("Email Sending Result:", emailResult);
-        } else {
-            console.warn("ADMIN_EMAIL is not set in environment variables. Skipping notification.");
+                subject: adminMail.subject,
+                html: adminMail.html,
+            }).catch(() => { });
         }
+
+        // 3. Send Luxury Welcome Email to the Subscriber
+        const welcomeMail = getNewsletterWelcomeEmail({
+            name: data.name,
+        });
+
+        sendEmail({
+            to: data.email,
+            subject: welcomeMail.subject,
+            html: welcomeMail.html,
+        }).catch(() => { });
 
         return { success: true };
     } catch (error: any) {
